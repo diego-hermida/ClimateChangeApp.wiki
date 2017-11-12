@@ -124,26 +124,64 @@ class DataCollector(ABC):
         """
 
     @CatchAndRaise(CleanActionsError())
+    @abstractmethod
     _clean_actions_on_collect_data()
         """
-        ARREGLAR ESTO!
+        This method MUST be overriden, and must invoke 
+        super()._clean_actions_on_collect_data before performing further actions.
         If overriden, allows the data module to establish cleaning actions if an
         error occurs during the execution of '_collect_data'.
-        If an error occurs during the execution of this method
+        If an error occurs during the execution of this method, it will be
+        encapsulated and relaunched as a CleanActionsError, and automatically handled.
         """
 
     @CatchAndRaise(CleanActionsError())
+    @abstractmethod
     _clean_actions_on_save_data()
+        """
+        This method MUST be overriden, and must invoke 
+        super()._clean_actions_on_save_data before performing further actions.
+        If overriden, allows the data module to establish cleaning actions if an
+        error occurs during the execution of '_save_data'.
+        If an error occurs during the execution of this method, it will be
+        encapsulated and relaunched as a CleanActionsError, and automatically handled.
+        """
 
     @CatchAndRaise(CleanActionsError())
+    @abstractmethod
     _clean_actions_on_save_state()
+        """
+        This method MUST be overriden, and must invoke 
+        super()._clean_actions_on_save_state before performing further actions.
+        If overriden, allows the data module to establish cleaning actions if an
+        error occurs during the execution of '_save_state'.
+        If an error occurs during the execution of this method, it will be
+        encapsulated and relaunched as a CleanActionsError, and automatically handled.
+        """
 
     @CatchAndRaise(CleanActionsError())
+    @abstractmethod
     _clean_actions_on_check_execution()
+        """
+        This method MUST be overriden, and must invoke 
+        super()._clean_actions_on_check_execution before performing further actions.
+        If overriden, allows the data module to establish cleaning actions if an
+        error occurs during the execution of '_check_execution'.
+        If an error occurs during the execution of this method, it will be
+        encapsulated and relaunched as a CleanActionsError, and automatically handled.
+        """
 
     __str__()
+        """
+        This method must NOT be overriden.
+        Provides a simple String representation, the class name.
+        """
 
     __repr__()
+        """
+        This method must NOT be overriden.
+        Provides a detailed String representation, with most of its attributes.
+        """
 ```
 
 ### Considerations about `.config` and `.state` files
