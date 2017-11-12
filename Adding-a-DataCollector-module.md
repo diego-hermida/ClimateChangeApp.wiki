@@ -32,7 +32,7 @@ class MyDataCollector(DataCollector):
     pass
 ```
 ### Overriding operations
-Any overriden operation **must** call `super().{operation}()`. Depending on the method, the `super()` call will be made **before** or **after** performing any action:
+Any overriden operation **must** invoke `super().{operation}`. Depending on the method, the `super()` call will be made **before** or **after** performing any action:
 ```python
 def __init__(self):
     super().__init__()  # super() call on __init__ method must be made before any extra action.
@@ -45,14 +45,15 @@ The `DataCollector` base class exposes these methods:
 class DataCollector(ABC):
     run():
         """
-        This method should NOT be overriden. Once a DataCollector instance is created, 
+        This method must NOT be overriden. Once a DataCollector instance is created, 
         simply invoke this method to perform all operations. By inheriting from 
-        DataCollector, flow control and unexpected error handling is automatically provided.
+        DataCollector, flow control and unexpected error handling are automatically 
+        provided.
         """
 
     __init__(file_path):
         """
-        This method can be overriden, but should call super().__init__() before 
+        This method can be overriden, and must invoke super().__init__ before 
         performing further actions.
         Any DataCollector which inherits from this class has the following (public) 
         attributes:
@@ -64,15 +65,15 @@ class DataCollector(ABC):
             - logger: A custom logging.logger instance.
             - module_name: The name of the current module (got from 'file_path').
             - pending_work: True if module needs to download data, False otherwise. This
-                            attribute will be initialized later, in _has_pending_work().
+                            attribute will be initialized later, in '_has_pending_work'.
             - state: Stores the module conditions (deserializes the '.state' file).
-                     This attribute will be initialized later, in _restore_state().
+                     This attribute will be initialized later, in '_restore_state'.
        :param file_path: File path to '.py' file. Expected: __file__
         """   
 
     _restore_state():
         """
-        This method can be overriden, but should call super().__init__() before 
+        This method can be overriden, and must invoke super()._restore_state before 
         performing further actions.
         Deserializes the '.state' file into a Python dict object. It also deserializes
         inner objects, such as datetime.datetime and others. 
@@ -80,7 +81,7 @@ class DataCollector(ABC):
 
     _has_pending_work():
         """
-        This method can be overriden, but should call super().__init__() before 
+        This method can be overriden, and must invoke super()._has_pending_work before 
         performing further actions.
         Checks whether module has to collect data or not. The result must be saved
         in the 'pending_work' instance attribute.
@@ -89,7 +90,7 @@ class DataCollector(ABC):
     @abstractmethod
     _collect_data():
         """
-        This method MUST be overriden, but should call super().__init__() before 
+        This method MUST be overriden, and must invoke super()._collect_data before 
         performing further actions.
         Collects data from a data source, either from the Internet or from a
         local file. As a postcondition, collected data must be JSON serializable, 
@@ -99,7 +100,7 @@ class DataCollector(ABC):
     @abstractmethod
     _save_data():
         """
-        This method MUST be overriden, but should call super().__init__() before 
+        This method MUST be overriden, and must invoke super()._save_data before 
         performing further actions.
         Stores data into the persistent storage system. If wasn't done before, the
         'collection' instance attribute is initialized at this point to be used. 
@@ -107,17 +108,29 @@ class DataCollector(ABC):
 
     _save_state():
         """
-        This method can be overriden, but should call super().__init__() AFTER 
+        This method can be overriden, and must invoke super()._save_state AFTER 
         performing further actions.
         Serializes all fields in the 'state' instance attribute to the '.state'
-        file. All inner fields must be serialized before calling super().
+        file. All inner fields must be serialized before invoking super().
         """
 
     @abstractmethod
     _check_execution()
+        """
+        This method MUST be overriden, and must invoke super()._check_execution before 
+        performing further actions.
+        Allows the data module to ensure all operations have successfully been 
+        executed, and determine if there is a need to relaunch the module, or not.
+        """
 
     @CatchAndRaise(CleanActionsError())
     _clean_actions_on_collect_data()
+        """
+        ARREGLAR ESTO!
+        If overriden, allows the data module to establish cleaning actions if an
+        error occurs during the execution of '_collect_data'.
+        If an error occurs during the execution of this method
+        """
 
     @CatchAndRaise(CleanActionsError())
     _clean_actions_on_save_data()
@@ -136,4 +149,9 @@ class DataCollector(ABC):
 ### Considerations about `.config` and `.state` files
 ...
 
-### Checking 
+### Checking (has_to_work)
+
+### The `CatchAndRaise` decorator
+
+## Singleton DataCollector instances
+Avoid overwriting same file by multiple threads at the same time...
