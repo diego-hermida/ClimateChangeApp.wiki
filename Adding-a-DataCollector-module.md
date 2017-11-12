@@ -1,8 +1,8 @@
 ## Introduction
-The system allows adding new modules on the fly. However, a few naming conventions must be followed in order to integrate a new module with the existing system. A full explanation will be provided in the following sections of this page.
+The system allows adding new modules on the fly. However, a few thing must be considered in order to integrate a new module with the existing system. A full explanation will be provided in the following sections of this page.
 
 ## What is a DataCollector?
-A DataCollector is an object which is able to:
+A DataCollector is a group of objects, stored in a package, which together are able to:
 * Collect data from the Internet or local files.
 * Store collected data in a persistent storage system.
 * Validate whether or not data has been successfully collected and saved.
@@ -10,24 +10,32 @@ A DataCollector is an object which is able to:
 * Handle errors and recover from them.
 * Log operations, easing module debugging.
 
+## How does a DataCollector look like?
+Any DataCollector is under a package, and consists of the following files:
+```python
+data_module   # package
+│   data_module.config  # module configuration
+│   data_module.py      # module implementation
+│   data_module.state   # persistent conditions
+```
+
 
 ## How do I implement a DataCollector?
 In order to implement a DataCollector, the following steps must be followed:
 
 ### Base class
-All DataCollectors **must** inherit from the base <code>DataCollector</code> class, as shown below:
+All DataCollectors **must** inherit from the base `DataCollector` class, as shown below:
 ```python
 class MyDataCollector(DataCollector):
     pass
 ```
 ### Overriding operations
-Any overriden operation **must** call <code>super().{operation}()</code>. Depending on the method, the <code>super()</code> call will be made **before** or **after** performing any action:
+Any overriden operation **must** call `super().{operation}()`. Depending on the method, the `super()` call will be made **before** or **after** performing any action:
 ```python
 def __init__(self):
     super().__init__()  # super() call on __init__ method must be made before any extra action.
+    # Extra actions
 ```
-
-
-## Do I have to implement all operations?
-Short answer is "Yes". However, by inheriting from the <code>DataCollector</code> class, a 
+### Method signatures
+The `DataCollector` base class inherits from ABC, which means that methods decorated with `@abstractmethod` must be overriden. Even though some methods are not decorated (since a default implementation is provided), it is recommended to 
 
