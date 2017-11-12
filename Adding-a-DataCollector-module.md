@@ -69,22 +69,49 @@ class DataCollector(ABC):
                      This attribute will be initialized later, in _restore_state().
        :param file_path: File path to '.py' file. Expected: __file__
         """   
-    
+
     _restore_state():
         """
+        This method can be overriden, but should call super().__init__() before 
+        performing further actions.
         Deserializes the '.state' file into a Python dict object. It also deserializes
         inner objects, such as datetime.datetime and others. 
         """
 
-    _has_pending_work()
+    _has_pending_work():
+        """
+        This method can be overriden, but should call super().__init__() before 
+        performing further actions.
+        Checks whether module has to collect data or not. The result must be saved
+        in the 'pending_work' instance attribute.
+        """
 
     @abstractmethod
-    _collect_data()
+    _collect_data():
+        """
+        This method MUST be overriden, but should call super().__init__() before 
+        performing further actions.
+        Collects data from a data source, either from the Internet or from a
+        local file. As a postcondition, collected data must be JSON serializable, 
+        and saved in the 'data' instance attribute.
+        """
 
     @abstractmethod
-    _save_data()
+    _save_data():
+        """
+        This method MUST be overriden, but should call super().__init__() before 
+        performing further actions.
+        Stores data into the persistent storage system. If wasn't done before, the
+        'collection' instance attribute is initialized at this point to be used. 
+        """
 
-    _save_state()
+    _save_state():
+        """
+        This method can be overriden, but should call super().__init__() AFTER 
+        performing further actions.
+        Serializes all fields in the 'state' instance attribute to the '.state'
+        file. All inner fields must be serialized before calling super().
+        """
 
     @abstractmethod
     _check_execution()
@@ -108,3 +135,5 @@ class DataCollector(ABC):
 
 ### Considerations about `.config` and `.state` files
 ...
+
+### Checking 
