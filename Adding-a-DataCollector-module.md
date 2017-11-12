@@ -10,3 +10,24 @@ A DataCollector is an object which is able to:
 * Handle errors and recover from them.
 * Log operations, easing module debugging.
 
+
+## How do I implement a DataCollector?
+In order to implement a DataCollector, the following steps must be followed:
+
+### Base class
+All DataCollectors **must** inherit from the base <code>DataCollector</code> class, as shown below:
+```python
+class MyDataCollector(DataCollector):
+    pass
+```
+### Overriding operations
+Any overriden operation **must** call <code>super().{operation}()</code>. Depending on the method, the <code>super()</code> call will be made **before** or **after** performing any action:
+```python
+def __init__(self):
+    super().__init__()  # super() call on __init__ method must be made before any extra action.
+```
+
+
+## Do I have to implement all operations?
+Short answer is "Yes". However, by inheriting from the <code>DataCollector</code> class, a 
+
