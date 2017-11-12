@@ -1,8 +1,8 @@
 ## Introduction
-The system allows adding new modules on the fly. However, a few thing must be considered in order to integrate a new module with the existing system. A full explanation will be provided in the following sections of this page.
+The system allows adding new modules on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. A full explanation will be provided in the following sections of this page.
 
 ## What is a DataCollector?
-A DataCollector is a group of objects, stored in a package, which together are able to:
+A DataCollector consists of a group of files, stored in a package, which together are able to:
 * Collect data from the Internet or local files.
 * Store collected data in a persistent storage system.
 * Validate whether or not data has been successfully collected and saved.
@@ -11,13 +11,15 @@ A DataCollector is a group of objects, stored in a package, which together are a
 * Log operations, easing module debugging.
 
 ## How does a DataCollector look like?
-Any DataCollector is under a package, and consists of the following files:
+A DataCollector has the following structure:
 ```python
-data_module   # package
-│   data_module.config  # module configuration
-│   data_module.py      # module implementation
-│   data_module.state   # persistent conditions
+data_collector
+├── data_collector.config  # module configuration
+├── data_collector.py      # module implementation
+└── data_collector.state   # persistent conditions
 ```
+Some considerations about `.config` and `.state` files will be later discussed.
+Note that the package and all files **must** have the same name (`data_collector`). In addition, the persistent storage system will store the collected data in a structure with the same name as the module (i.e. a Collection called `data_collector` within a MongoDB instance).
 
 
 ## How do I implement a DataCollector?
@@ -37,5 +39,72 @@ def __init__(self):
     # Extra actions
 ```
 ### Method signatures
-The `DataCollector` base class inherits from ABC, which means that methods decorated with `@abstractmethod` must be overriden. Even though some methods are not decorated (since a default implementation is provided), it is recommended to 
+The `DataCollector` base class inherits from ABC, which means that methods decorated with `@abstractmethod` must be overriden. Even though some methods are not decorated (since a default implementation is provided), it is recommended to revise if the default implementation covers all the requirements for the module and, otherwise, override them. <br>
+The `DataCollector` base class exposes these methods:
+```python
+class DataCollector(ABC):
+    run():
+        """
+        This method should NOT be overriden. Once a DataCollector instance is created, 
+        simply invoke this method to perform all operations. By inheriting from 
+        DataCollector, flow control and unexpected error handling is automatically provided.
+        """
 
+    __init__(file_path):
+        """
+        This method can be overriden, but should call super().__init__() before 
+        performing further actions.
+        Any DataCollector which inherits from this class has the following (public) 
+        attributes:
+            - collection: An abstraction to a MongoDB Collection, with a valid connection
+                          to the database, which will be initialized the first time it's
+                          used.
+            - config: Stores the module configuration (deserializes the '.config' file).
+            - data: Stores the collected data (in-memory).
+            - logger: A custom logging.logger instance.
+            - module_name: The name of the current module (got from 'file_path').
+            - pending_work: True if module needs to download data, False otherwise. This
+                            attribute will be initialized later, in _has_pending_work().
+            - state: Stores the module conditions (deserializes the '.state' file).
+                     This attribute will be initialized later, in _restore_state().
+       :param file_path: File path to '.py' file. Expected: __file__
+        """   
+    
+    _restore_state():
+        """
+        Deserializes the '.state' file into a Python dict object. It also deserializes
+        inner objects, such as datetime.datetime and others. 
+        """
+
+    _has_pending_work()
+
+    @abstractmethod
+    _collect_data()
+
+    @abstractmethod
+    _save_data()
+
+    _save_state()
+
+    @abstractmethod
+    _check_execution()
+
+    @CatchAndRaise(CleanActionsError())
+    _clean_actions_on_collect_data()
+
+    @CatchAndRaise(CleanActionsError())
+    _clean_actions_on_save_data()
+
+    @CatchAndRaise(CleanActionsError())
+    _clean_actions_on_save_state()
+
+    @CatchAndRaise(CleanActionsError())
+    _clean_actions_on_check_execution()
+
+    __str__()
+
+    __repr__()
+```
+
+### Considerations about `.config` and `.state` files
+...
