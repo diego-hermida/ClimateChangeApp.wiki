@@ -18,7 +18,7 @@ data_collector
 ├── data_collector.py      # module implementation
 └── data_collector.state   # persistent conditions
 ```
-Some considerations about `.config` and `.state` files will be [discussed later](###considerations-about-the-.config-file).
+Some considerations about `.config` and `.state` files will be [discussed later](.#considerations-about-the-.config-file).
 Note that the package and all files **must** have the same name (e.g. `data_collector`). In addition, the persistent storage system will store the collected data in a structure with the same name as the module (i.e. a Collection called `data_collector` within a MongoDB instance).
 
 
