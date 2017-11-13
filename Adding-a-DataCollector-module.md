@@ -339,6 +339,9 @@ def _has_pending_work(self):
 :point_right: In case no further checks are necessary, there is no need to override the `_has_pending_work` method.
 ***
 
+### Clean actions
+Clean actions are functions that allow DataCollectors to perform things before aborting a module that has failed. <br>
+SEGUIR!!!
 
 ## Singleton DataCollector instances
 In the previous sections, it has been covered all about creating new DataCollectors by inheriting from the `DataCollector` base class. The last naming convention that must be met is that the module should expose a `instance` method that allows external modules to use the DataCollector. Example:
