@@ -27,4 +27,16 @@ The "on the fly" mechanism recursively scans all directories under `data_modules
 :point_right: Note that data modules and the remaining components are **totally decoupled**: Data modules are only concerned about collecting and saving data; delegating the launch, supervision and unexpected error handling tasks to the rest of the Subsystem.
 ***
 
-## How the components are linked
+
+## DataCollectors
+DataCollectors are more than just an object with a bunch of attributes and methods. They are internally implemented as a **State Machine**, which executes one or another method depending on the presence of errors.
+
+### Expected execution
+A normal execution, where no method fails, goes through the following transition states:
+<img src="https://trello-attachments.s3.amazonaws.com/59f8416b0b14bb9b15fc392c/59fe1b9ab01475d5f5a69840/70dfeb31fba211176f3c3c9bdf313431/State_Machine_(Normal_execution).png" style="max-width: 200px; center"/>
+
+### Abnormal execution
+If an error occurs during the execution of a method, the State Machine's behaviour will depend on the current state:
+<img src="https://trello-attachments.s3.amazonaws.com/59f8416b0b14bb9b15fc392c/59fe1b9ab01475d5f5a69840/b378582aa926bf3d4aed3aa1cc249458/State_Machine_(Abnormal_execution).png" style="max-width: 200px; center"/>
+
+
