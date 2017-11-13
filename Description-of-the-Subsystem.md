@@ -22,4 +22,7 @@ DataGatheringSubsystem  # root directory
 │
 └─── ...  # other components
 ```
-The "on the fly" mechanism recursively scans all directories under `data_modules`, importing existing `.py` files. As a result, by adding a package under the root directory, a new module is automatically imported and executed each time the Subsystem is launched. Note that data modules and the rest of the components are **totally decoupled**: Data modules are only concerned about collecting and saving data; delegating the launch, supervision and unexpected error handling tasks to the rest of the Subsystem.
+The "on the fly" mechanism recursively scans all directories under `data_modules`, importing existing `.py` files. As a result, by adding a package under the root directory, a new module is automatically imported and executed each time the Subsystem is launched. 
+***
+:point_right: Note that data modules and the rest of the components are **totally decoupled**: Data modules are only concerned about collecting and saving data; delegating the launch, supervision and unexpected error handling tasks to the rest of the Subsystem.
+***
