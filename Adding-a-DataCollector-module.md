@@ -342,7 +342,7 @@ def _has_pending_work(self):
 ### Clean actions
 Clean actions are functions that allow DataCollectors to perform things before aborting a module that has failed.
 ***
-:no_entry: Even though this actions allow the module to execute any code, it is **STRICTLY FORBIDDEN** to invoke DataCollector's methods. Due to the `DataCollector` class' internal implementation, an inconsistent state could be reached. (see [this section](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Structure-of-the-Subsystem#datacollectors) to go deeper in the class' internal implementation).
+:no_entry: Even though this actions allow the module to execute any code, it is **STRICTLY FORBIDDEN** to invoke DataCollector's methods. Due to the `DataCollector` class' internal implementation, an inconsistent state could be reached. (see [this section](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Subsystem-Structure#datacollectors) to go deeper in the class' internal implementation).
 ***
 To be precise, only certain actions are recommended:
 * Persist the error to the `state` instance attribute in a **JSON serializable** way.
