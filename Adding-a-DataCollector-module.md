@@ -18,7 +18,7 @@ data_collector
 ├── data_collector.py      # module implementation
 └── data_collector.state   # persistent conditions
 ```
-Some considerations about `.config` and `.state` files will be [discussed later](#markdown-header-considerations-about-the-.config-file).
+Some considerations about `.config` and `.state` files will be discussed later.
 Note that the package and all files **must** have the same name (e.g. `data_collector`). In addition, the persistent storage system will store the collected data in a structure with the same name as the module (i.e. a Collection called `data_collector` within a MongoDB instance).
 
 
@@ -32,7 +32,7 @@ class MyDataCollector(DataCollector):
     pass
 ```
 ### Overriding operations
-Any overriden operation **must** invoke `super().{operation}`. Depending on the method, the `super()` call will be made **before** or **after** performing any action (this aspect will be clarified in [the following section](###method-signatures)). For example, overriding the `__init__` method should be like this:
+Any overriden operation **must** invoke `super().{operation}`. Depending on the method, the `super()` call will be made **before** or **after** performing any action (this aspect will be clarified in the following section). For example, overriding the `__init__` method should be like this:
 ```python
 def __init__(self):
     super().__init__()  # super() call on __init__ method must be made before any extra action.
@@ -204,11 +204,11 @@ The previous section is vital in order to create stable DataCollectors and integ
 ***
 
 ### Considerations about the `.config` file
-Module configuration should be placed in this file, to avoid hardcoding properties and constants. The configuration is loaded when the `__init__` method is invoked, and it's accessible via the `config` instance attribute. A full example is provided below:
+Module configuration should be placed in this file, to avoid hardcoding properties and constants. The configuration is loaded when the `__init__` method is invoked, and it's accessible via the `config` instance attribute.
 ***
 :warning: The `.config` file must have [YAML syntax](https://pyyaml.org/wiki/PyYAMLDocumentation), since PyYAML is used in order to deserialize the file into a Python object.
 ***
-*  `.config` file (note YAML syntax is used): 
+#### An example of `.config` file (note YAML syntax is used): 
 ```yaml
 URL: https://api.foo.com/token={TOKEN}
 
@@ -222,7 +222,7 @@ MAX_REQUESTS_PER_TOKEN_AND_MINUTE: 50
 ***
 :warning: The `.config` file should be read-only. To store persistent conditions, the `.state` file should be used instead.
 ***
-* Using `.config` file's contents within the code:
+#### Using `.config` file's contents within the code:
 ```python
 class MyDataCollector(DataCollector):
     def __init__(self):
@@ -237,8 +237,73 @@ class MyDataCollector(DataCollector):
             r = requests.get(url)
             # Do something with collected data
 ```
-### Considerations about the `.state` file
 
+### Considerations about the `.state` file
+The `.state` file is writable. It might store conditions that might vary between module executions, flags which indicate conditions for the next execution, etc.
+***
+:warning: This file must be JSON serializable, since the standard JSON library is used to deserialize it to a Python `dict` object.
+***
+#### What happens if the `.state` file cannot be deserialized? 
+It is unlikely to happen, but a recover mechanism should be provided just in case it does. One more field should be added to the `.config` file, called `STATE_STRUCT`. That should be a serialized Python `dict` object, which ought to have the same keys (with default values) as the '.state' file's deserialized object. <br>
+* This is how a `.state` file looks like (it might contain more fields, though):
+```JSON
+{"last_request": "2017-11-11T21:05:45.323287", "update_frequency": {"value": 1, "units": "h"}}
+```
+If this file cannot be deserialized, the DataCollector will use the `STATE_STRUCT` to reach a consistent state. To do so, the `.config ` file should include a field such like this:
+```yaml
+# Previous fields
+STATE_STRUCT: {last_request: null, update_frequency: {value: 1, units: 'h'}}
+# Following fields
+````
+The `_restore_state` operation automatically uses the `STATE_STRUCT` to reach a consistent state if deserialization fails.
+#### Using `.state` file's contents within the code: 
+```python
+class MyDataCollector(DataCollector):
+    def __init__(self):
+        super().__init__(file_path=__file__)
+
+    # ...
+
+    def _has_pending_work():
+        # 'last_request' it's updated everytime '_collect_data' is executed.
+        future_time = datetime_plus_timedelta(self.state['last_request'], 
+                                          self.state['update_frequency'])
+        self.pending_work = future_time > datetime.datetime.now()
+```
+The `DataCollector` class performs a similar operation in order to determine `pending_work`'s value.
+#### Mandatory fields
+The `.state` file must contain, at least, two fields:
+* `last_request`: A datetime.datetime object with last request's timestamp.
+* `update_frequency`: A `dict` with two values; `value` (of type `int`), and `units` (which must be one of the following values: `s`, `m`, `h`, `day`, `week`, `month`, `year`, `NEVER`; of type `str`)
+#### Adding new fields
+When adding an extra field to the `.state` file, there are two options:
+* The extra field is *JSON serializable* (no extra steps, JSON library serializes and deserializes it).
+* The extra field is *NOT* JSON serializable: The `_restore_state` and `_save_state` operations must be overriden, and a way to serialize and deserialize the extra field must be implemented. <br>
+For example, in order to deserialize a `datetime.datetime` object:
+```python
+# Defining custom serialization function
+def serialize_date(date: datetime) -> str:
+    return None if date is None else datetime.datetime.isoformat(date)
+
+# Defining custom deserialization function
+def deserialize_date(date: str, date_format='%Y-%m-%dT%H:%M:%S.%f') -> datetime.datetime:
+    return None if date is None else datetime.datetime.fromtimestamp(
+        datetime.datetime.strptime(date, date_format).timestamp())
+
+# Overriding operations in DataCollector
+class MyDataCollector(DataCollector):
+    # Previous operations
+
+    def _restore_state(self):
+        super()._restore_state()
+        self.state['last_request'] = deserialize_date(self.state['last_request'])
+
+    def _save_state(self):
+        self.state['last_request'] = serialize_date(self.state['last_request'])
+         # In this method, super() is invoked AFTER custom actions.
+        super()._save_state()
+````
+SEGUIR!!
 
 ### Checking (has_to_work)
 
