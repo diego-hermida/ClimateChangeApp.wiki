@@ -1,5 +1,5 @@
 ## Introduction
-The system allows adding new modules on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. A full explanation will be provided in the following sections of this page.
+The system allows adding new modules on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. This page covers all of them.
 
 ## What is a DataCollector?
 A DataCollector consists of a group of files, stored in a package, which together are able to:
@@ -18,8 +18,8 @@ data_collector
 ├── data_collector.py      # module implementation
 └── data_collector.state   # persistent conditions
 ```
-Some considerations about `.config` and `.state` files will be later discussed.
-Note that the package and all files **must** have the same name (`data_collector`). In addition, the persistent storage system will store the collected data in a structure with the same name as the module (i.e. a Collection called `data_collector` within a MongoDB instance).
+Some considerations about `.config` and `.state` files will be [discussed later](###considerations-about-the-.config-file).
+Note that the package and all files **must** have the same name (e.g. `data_collector`). In addition, the persistent storage system will store the collected data in a structure with the same name as the module (i.e. a Collection called `data_collector` within a MongoDB instance).
 
 
 ## How do I implement a DataCollector?
@@ -32,7 +32,7 @@ class MyDataCollector(DataCollector):
     pass
 ```
 ### Overriding operations
-Any overriden operation **must** invoke `super().{operation}`. Depending on the method, the `super()` call will be made **before** or **after** performing any action:
+Any overriden operation **must** invoke `super().{operation}`. Depending on the method, the `super()` call will be made **before** or **after** performing any action (this aspect will be clarified in [the following section](###method-signatures)). For example, overriding the `__init__` method should be like this:
 ```python
 def __init__(self):
     super().__init__()  # super() call on __init__ method must be made before any extra action.
@@ -40,9 +40,20 @@ def __init__(self):
 ```
 ### Method signatures
 The `DataCollector` base class inherits from ABC, which means that methods decorated with `@abstractmethod` must be overriden. Even though some methods are not decorated (since a default implementation is provided), it is recommended to revise if the default implementation covers all the requirements for the module and, otherwise, override them. <br>
-The `DataCollector` base class exposes these methods:
+The `DataCollector` base class exposes the following methods:
 ```python
 class DataCollector(ABC):
+    """
+    Base class for all DataCollectors. This class provides:
+        - Default implementation in some methods.
+        - Automatic flow control (by invoking the 'run' method, all operations will 
+          also be invoked, in proper order).
+        - Error handling: Any raised error is automatically handled, either by
+                          aborting the module execution, or invoking a "cleaning"
+                          method (depending on the method it's currently being
+                          executed).
+    """
+
     run():
         """
         This method must NOT be overriden. Once a DataCollector instance is created, 
@@ -68,7 +79,11 @@ class DataCollector(ABC):
                             attribute will be initialized later, in '_has_pending_work'.
             - state: Stores the module conditions (deserializes the '.state' file).
                      This attribute will be initialized later, in '_restore_state'.
-       :param file_path: File path to '.py' file. Expected: __file__
+       :param file_path: File path to '.py' file. '__file__' should always be passed as
+                         the 'file_path' parameter. Example:
+                             # Previous actions
+                             data_collector = MyDataCollector(file_path=__file__)
+                             # Following actions
         """   
 
     _restore_state():
@@ -123,7 +138,7 @@ class DataCollector(ABC):
         executed, and determine if there is a need to relaunch the module, or not.
         """
 
-    @CatchAndRaise(CleanActionsError())
+    @CatchAndRaise(exception=CleanActionsError())
     @abstractmethod
     _clean_actions_on_collect_data()
         """
@@ -132,10 +147,10 @@ class DataCollector(ABC):
         If overriden, allows the data module to establish cleaning actions if an
         error occurs during the execution of '_collect_data'.
         If an error occurs during the execution of this method, it will be
-        encapsulated and relaunched as a CleanActionsError, and automatically handled.
+        encapsulated and re-raised as a CleanActionsError, and automatically handled.
         """
 
-    @CatchAndRaise(CleanActionsError())
+    @CatchAndRaise(exception=CleanActionsError())
     @abstractmethod
     _clean_actions_on_save_data()
         """
@@ -144,10 +159,10 @@ class DataCollector(ABC):
         If overriden, allows the data module to establish cleaning actions if an
         error occurs during the execution of '_save_data'.
         If an error occurs during the execution of this method, it will be
-        encapsulated and relaunched as a CleanActionsError, and automatically handled.
+        encapsulated and re-raised as a CleanActionsError, and automatically handled.
         """
 
-    @CatchAndRaise(CleanActionsError())
+    @CatchAndRaise(exception=CleanActionsError())
     @abstractmethod
     _clean_actions_on_save_state()
         """
@@ -156,10 +171,10 @@ class DataCollector(ABC):
         If overriden, allows the data module to establish cleaning actions if an
         error occurs during the execution of '_save_state'.
         If an error occurs during the execution of this method, it will be
-        encapsulated and relaunched as a CleanActionsError, and automatically handled.
+        encapsulated and re-raised as a CleanActionsError, and automatically handled.
         """
 
-    @CatchAndRaise(CleanActionsError())
+    @CatchAndRaise(exception=CleanActionsError())
     @abstractmethod
     _clean_actions_on_check_execution()
         """
@@ -168,7 +183,7 @@ class DataCollector(ABC):
         If overriden, allows the data module to establish cleaning actions if an
         error occurs during the execution of '_check_execution'.
         If an error occurs during the execution of this method, it will be
-        encapsulated and relaunched as a CleanActionsError, and automatically handled.
+        encapsulated and re-raised as a CleanActionsError, and automatically handled.
         """
 
     __str__()
@@ -183,9 +198,47 @@ class DataCollector(ABC):
         Provides a detailed String representation, with most of its attributes.
         """
 ```
+***
+:warning: Please: **READ the documentation before coding.** <br>
+The previous section is vital in order to create stable DataCollectors and integrate them within the Subsystem.
+***
 
-### Considerations about `.config` and `.state` files
-...
+### Considerations about the `.config` file
+Module configuration should be placed in this file, to avoid hardcoding properties and constants. The configuration is loaded when the `__init__` method is invoked, and it's accessible via the `config` instance attribute. A full example is provided below:
+***
+:warning: The `.config` file must have [YAML syntax](https://pyyaml.org/wiki/PyYAMLDocumentation), since PyYAML is used in order to deserialize the file into a Python object.
+***
+*  `.config` file (note YAML syntax is used): 
+```yaml
+URL: https://api.foo.com/token={TOKEN}
+
+# Tokens used for accessing the API.
+TOKENS:
+    - 1234567890abcdefg
+    - 0987654321hijklmn
+
+MAX_REQUESTS_PER_TOKEN_AND_MINUTE: 50
+```
+***
+:warning: The `.config` file should be read-only. To store persistent conditions, the `.state` file should be used instead.
+***
+* Using `.config` file's contents within the code:
+```python
+class MyDataCollector(DataCollector):
+    def __init__(self):
+        super().__init__(file_path=__file__)
+
+    # ...
+
+    def _collect_data(self):
+        # .config file contents are accesible via self.config as a 'dict' object.
+        for token in self.config['TOKENS']:
+            url = self.config['URL'].replace('{TOKEN}', token)
+            r = requests.get(url)
+            # Do something with collected data
+```
+### Considerations about the `.state` file
+
 
 ### Checking (has_to_work)
 
