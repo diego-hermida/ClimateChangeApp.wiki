@@ -1,6 +1,7 @@
 ## Introduction
 The system allows adding new modules on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. This page covers all of them.
 
+
 ## What is a DataCollector?
 A DataCollector consists of a group of files, stored in a package, which together are able to:
 * Collect data from the Internet or local files.
@@ -9,6 +10,7 @@ A DataCollector consists of a group of files, stored in a package, which togethe
 * Establish a data collection policy, which allows the module to know if the previous operations must be performed or not.
 * Handle errors and recover from them.
 * Log operations, easing module debugging.
+
 
 ## How does a DataCollector look like?
 A DataCollector has the following structure:
@@ -31,6 +33,7 @@ All DataCollectors **must** inherit from the base `DataCollector` class, as show
 class MyDataCollector(DataCollector):
     pass
 ```
+
 ### Overriding operations
 Any overriden operation **must** invoke `super().{operation}`. Depending on the method, the `super()` call will be made **before** or **after** performing any action (this aspect will be clarified in the following section). For example, overriding the `__init__` method should be like this:
 ```python
@@ -38,6 +41,7 @@ def __init__(self):
     super().__init__()  # super() call on __init__ method must be made before any extra action.
     # Extra actions
 ```
+
 ### Method signatures
 The `DataCollector` base class inherits from ABC, which means that methods decorated with `@abstractmethod` must be overriden. Even though some methods are not decorated (since a default implementation is provided), it is recommended to revise if the default implementation covers all the requirements for the module and, otherwise, override them. <br>
 The `DataCollector` base class exposes the following methods:
@@ -208,6 +212,7 @@ Module configuration should be placed in this file, to avoid hardcoding properti
 ***
 :warning: The `.config` file must have [YAML syntax](https://pyyaml.org/wiki/PyYAMLDocumentation), since PyYAML is used in order to deserialize the file into a Python object.
 ***
+
 #### An example of `.config` file (note YAML syntax is used): 
 ```yaml
 URL: https://api.foo.com/token={TOKEN}
@@ -222,6 +227,7 @@ MAX_REQUESTS_PER_TOKEN_AND_MINUTE: 50
 ***
 :warning: The `.config` file should be read-only. To store persistent conditions, the `.state` file should be used instead.
 ***
+
 #### Using `.config` file's contents within the code:
 ```python
 class MyDataCollector(DataCollector):
@@ -243,6 +249,7 @@ The `.state` file is writable. It might store conditions that might vary between
 ***
 :warning: This file must be JSON serializable, since the standard JSON library is used to deserialize it to a Python `dict` object.
 ***
+
 #### What happens if the `.state` file cannot be deserialized? 
 It is unlikely to happen, but a recover mechanism should be provided just in case it does. One more field should be added to the `.config` file, called `STATE_STRUCT`. That should be a serialized Python `dict` object, which ought to have the same keys (with default values) as the '.state' file's deserialized object. <br>
 * This is how a `.state` file looks like (it might contain more fields, though):
@@ -256,6 +263,7 @@ STATE_STRUCT: {last_request: null, update_frequency: {value: 1, units: 'h'}}
 # Following fields
 ````
 The `_restore_state` operation automatically uses the `STATE_STRUCT` to reach a consistent state if deserialization fails.
+
 #### Using `.state` file's contents within the code: 
 ```python
 class MyDataCollector(DataCollector):
@@ -271,10 +279,12 @@ class MyDataCollector(DataCollector):
         self.pending_work = future_time > datetime.datetime.now()
 ```
 The `DataCollector` class performs a similar operation in order to determine `pending_work`'s value.
+
 #### Mandatory fields
 The `.state` file must contain, at least, two fields:
 * `last_request`: A datetime.datetime object with last request's timestamp.
 * `update_frequency`: A `dict` with two values; `value` (of type `int`), and `units` (which must be one of the following values: `s`, `m`, `h`, `day`, `week`, `month`, `year`, `NEVER`; of type `str`)
+
 #### Adding new fields
 When adding an extra field to the `.state` file, there are two options:
 * The extra field is *JSON serializable* (no extra steps, JSON library serializes and deserializes it).
@@ -303,11 +313,45 @@ class MyDataCollector(DataCollector):
          # In this method, super() is invoked AFTER custom actions.
         super()._save_state()
 ````
-SEGUIR!!
+***
+:warning: Since the `.state` file is writable, concurrent access must be implemented if the module works with multiple threads. However, by default, the Subsystem only creates a single instance per DataCollector, so there is no need to use locks or semaphores.
+***
 
-### Checking (has_to_work)
+### Checking whether the module has to collect data or not
+The Subsystem expects that each module defines its own "data update" policy. As it was said in the previous section, the `.state` file has two mandatory fields (`last_request` and `update_frequency`). Modules must provide a default value for the `update_frequency` attribute in the `STATE_STRUCT` field within the `.config` file (this value can be modified in the `state` instance attribute, to be subsequently serialized into the `.state` file).
 
-### The `CatchAndRaise` decorator
+#### Default implementation
+By default, the Subsystem uses these values (`last_request` and `update_frequency`) at the `_has_pending_work` operation, in which the current instant (`datetime.datetime.now()`) and the value of `last_request` plus the `update_frequency` are compared. If the time lapse between last request and the update frequency is enough, the `pending_work` instance attribute will be evaluated to `True`, and `False` otherwise. <br>
+This is automatically provided by `super()._has_pending_work` when overriding the method. To perform further checks, simply override the method as follows:
+```python
+def _has_pending_work(self):
+    super()._has_pending_work()
+    check_1 = # result of comparison_1
+     ...
+    check_n = # result of comparison_n
+    
+    # Any other logical evaluation is valid, but the 'pending_work' attribute MUST
+    # always contain the result of all checks carried out.
+    self.pending_work = self.pending_work and check_1 and ... and check_n  
+```
+***
+:point_right: In case no further checks are necessary, there is no need to override the `_has_pending_work` method.
+***
+
 
 ## Singleton DataCollector instances
-Avoid overwriting same file by multiple threads at the same time...
+In the previous sections, it has been covered all about creating new DataCollectors by inheriting from the `DataCollector` base class. The last naming convention that must be met is that the module should expose a `instance` method that allows external modules to use the DataCollector. Example:
+```python
+
+def instance() -> DataCollector:
+    global __singleton
+    if __singleton is None:
+        __singleton = __FutureEmissionsDataCollector()
+    return __singleton
+
+def __MyDataCollector(DataCollector):
+    # Override all required methods
+```
+***
+:point_right: As it can be seen, there is no need to expose the DataCollector implementation, but only the `instance` method, which provides a global access point to a single DataCollector instance (within a single Subsystem execution).
+***
