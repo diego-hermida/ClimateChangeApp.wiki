@@ -340,8 +340,15 @@ def _has_pending_work(self):
 ***
 
 ### Clean actions
-Clean actions are functions that allow DataCollectors to perform things before aborting a module that has failed. <br>
-SEGUIR!!!
+Clean actions are functions that allow DataCollectors to perform things before aborting a module that has failed.
+***
+:no_entry: Even though this actions allow the module to execute any code, it is **STRICTLY FORBIDDEN** to invoke DataCollector's methods. Due to the `DataCollector` class' internal implementation, an inconsistent state could be reached. (see [this section](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Structure-of-the-Subsystem#datacollectors) to go deeper in the class' internal implementation).
+***
+To be precise, only certain actions are recommended:
+* Persist the error to the `state` instance attribute in a **JSON serializable** way.
+* Save collected data into a local file (as a cache) to be inserted later (if a database error occurred and don't want to lose collected data). Note that the module should manage the cache itself.
+* Remove inserted data from database if a *bulk insert* was made and some data was not inserted (if necessary).
+
 
 ## Singleton DataCollector instances
 In the previous sections, it has been covered all about creating new DataCollectors by inheriting from the `DataCollector` base class. The last naming convention that must be met is that the module should expose a `instance` method that allows external modules to use the DataCollector. Example:
