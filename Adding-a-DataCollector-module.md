@@ -36,7 +36,7 @@ class MyDataCollector(DataCollector):
 ```
 
 ### Overriding operations
-Any overriden operation **must** invoke `super().{operation}`. Depending on the method, the `super()` call will be made **before** or **after** performing any action (this aspect will be clarified in the following section). For example, overriding the `__init__` method should be like this:
+Any overridden operation **must** invoke `super().{operation}`. Depending on the method, the `super()` call will be made **before** or **after** performing any action (this aspect will be clarified in the following section). For example, overriding the `__init__` method should be like this:
 ```python
 def __init__(self):
     super().__init__()  # super() call on __init__ method must be made before any extra action.
@@ -44,7 +44,7 @@ def __init__(self):
 ```
 
 ### Method signatures
-The `DataCollector` base class inherits from ABC, which means that methods decorated with `@abstractmethod` must be overriden. Even though some methods are not decorated (since a default implementation is provided), it is recommended to revise if the default implementation covers all the requirements for the module and, otherwise, override them. <br>
+The `DataCollector` base class inherits from ABC, which means that methods decorated with `@abstractmethod` must be overridden. Even though some methods are not decorated (since a default implementation is provided), it is recommended to revise if the default implementation covers all the requirements for the module and, otherwise, override them. <br>
 The `DataCollector` base class exposes the following methods:
 ```python
 class DataCollector(ABC):
@@ -61,7 +61,7 @@ class DataCollector(ABC):
 
     run():
         """
-        This method must NOT be overriden. Once a DataCollector instance is created, 
+        This method must NOT be overridden. Once a DataCollector instance is created, 
         simply invoke this method to perform all operations. By inheriting from 
         DataCollector, flow control and unexpected error handling are automatically 
         provided.
@@ -69,7 +69,7 @@ class DataCollector(ABC):
 
     __init__(file_path):
         """
-        This method can be overriden, and must invoke super().__init__ before 
+        This method can be overridden, and must invoke super().__init__ before 
         performing further actions.
         Any DataCollector which inherits from this class has the following (public) 
         attributes:
@@ -93,7 +93,7 @@ class DataCollector(ABC):
 
     _restore_state():
         """
-        This method can be overriden, and must invoke super()._restore_state before 
+        This method can be overridden, and must invoke super()._restore_state before 
         performing further actions.
         Deserializes the '.state' file into a Python dict object. It also deserializes
         inner objects, such as datetime.datetime and others. 
@@ -101,7 +101,7 @@ class DataCollector(ABC):
 
     _has_pending_work():
         """
-        This method can be overriden, and must invoke super()._has_pending_work before 
+        This method can be overridden, and must invoke super()._has_pending_work before 
         performing further actions.
         Checks whether module has to collect data or not. The result must be saved
         in the 'pending_work' instance attribute.
@@ -110,7 +110,7 @@ class DataCollector(ABC):
     @abstractmethod
     _collect_data():
         """
-        This method MUST be overriden, and must invoke super()._collect_data before 
+        This method MUST be overridden, and must invoke super()._collect_data before 
         performing further actions.
         Collects data from a data source, either from the Internet or from a
         local file. As a postcondition, collected data must be JSON serializable, 
@@ -120,7 +120,7 @@ class DataCollector(ABC):
     @abstractmethod
     _save_data():
         """
-        This method MUST be overriden, and must invoke super()._save_data before 
+        This method MUST be overridden, and must invoke super()._save_data before 
         performing further actions.
         Stores data into the persistent storage system. If wasn't done before, the
         'collection' instance attribute is initialized at this point to be used. 
@@ -128,7 +128,7 @@ class DataCollector(ABC):
 
     _save_state():
         """
-        This method can be overriden, and must invoke super()._save_state AFTER 
+        This method can be overridden, and must invoke super()._save_state AFTER 
         performing further actions.
         Serializes all fields in the 'state' instance attribute to the '.state'
         file. All inner fields must be serialized before invoking super().
@@ -137,7 +137,7 @@ class DataCollector(ABC):
     @abstractmethod
     _check_execution()
         """
-        This method MUST be overriden, and must invoke super()._check_execution before 
+        This method MUST be overridden, and must invoke super()._check_execution before 
         performing further actions.
         Allows the data module to ensure all operations have successfully been 
         executed, and determine if there is a need to relaunch the module, or not.
@@ -147,9 +147,9 @@ class DataCollector(ABC):
     @abstractmethod
     _clean_actions_on_collect_data()
         """
-        This method MUST be overriden, and must invoke 
+        This method MUST be overridden, and must invoke 
         super()._clean_actions_on_collect_data before performing further actions.
-        If overriden, allows the data module to establish cleaning actions if an
+        If overridden, allows the data module to establish cleaning actions if an
         error occurs during the execution of '_collect_data'.
         If an error occurs during the execution of this method, it will be
         encapsulated and re-raised as a CleanActionsError, and automatically handled.
@@ -159,9 +159,9 @@ class DataCollector(ABC):
     @abstractmethod
     _clean_actions_on_save_data()
         """
-        This method MUST be overriden, and must invoke 
+        This method MUST be overridden, and must invoke 
         super()._clean_actions_on_save_data before performing further actions.
-        If overriden, allows the data module to establish cleaning actions if an
+        If overridden, allows the data module to establish cleaning actions if an
         error occurs during the execution of '_save_data'.
         If an error occurs during the execution of this method, it will be
         encapsulated and re-raised as a CleanActionsError, and automatically handled.
@@ -171,9 +171,9 @@ class DataCollector(ABC):
     @abstractmethod
     _clean_actions_on_save_state()
         """
-        This method MUST be overriden, and must invoke 
+        This method MUST be overridden, and must invoke 
         super()._clean_actions_on_save_state before performing further actions.
-        If overriden, allows the data module to establish cleaning actions if an
+        If overridden, allows the data module to establish cleaning actions if an
         error occurs during the execution of '_save_state'.
         If an error occurs during the execution of this method, it will be
         encapsulated and re-raised as a CleanActionsError, and automatically handled.
@@ -183,9 +183,9 @@ class DataCollector(ABC):
     @abstractmethod
     _clean_actions_on_check_execution()
         """
-        This method MUST be overriden, and must invoke 
+        This method MUST be overridden, and must invoke 
         super()._clean_actions_on_check_execution before performing further actions.
-        If overriden, allows the data module to establish cleaning actions if an
+        If overridden, allows the data module to establish cleaning actions if an
         error occurs during the execution of '_check_execution'.
         If an error occurs during the execution of this method, it will be
         encapsulated and re-raised as a CleanActionsError, and automatically handled.
@@ -193,13 +193,13 @@ class DataCollector(ABC):
 
     __str__()
         """
-        This method must NOT be overriden.
+        This method must NOT be overridden.
         Provides a simple String representation, the class name.
         """
 
     __repr__()
         """
-        This method must NOT be overriden.
+        This method must NOT be overridden.
         Provides a detailed String representation, with most of its attributes.
         """
 ```
@@ -289,7 +289,7 @@ The `.state` file must contain, at least, two fields:
 #### Adding new fields
 When adding an extra field to the `.state` file, there are two options:
 * The extra field is *JSON serializable* (no extra steps, JSON library serializes and deserializes it).
-* The extra field is *NOT* JSON serializable: The `_restore_state` and `_save_state` operations must be overriden, and a way to serialize and deserialize the extra field must be implemented. <br>
+* The extra field is *NOT* JSON serializable: The `_restore_state` and `_save_state` operations must be overridden, and a way to serialize and deserialize the extra field must be implemented. <br>
 For example, in order to deserialize a `datetime.datetime` object:
 ```python
 # Defining custom serialization function
