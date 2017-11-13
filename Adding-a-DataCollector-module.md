@@ -23,6 +23,7 @@ data_collector
 Some considerations about `.config` and `.state` files will be discussed later.
 Note that the package and all files **must** have the same name (e.g. `data_collector`). In addition, the persistent storage system will store the collected data in a structure with the same name as the module (i.e. a Collection called `data_collector` within a MongoDB instance).
 
+<img src="https://trello-attachments.s3.amazonaws.com/59ddd5921691105c2bb9abaa/59ddd9d764dae3547963fdf6/61d133857a0b75476c61f8590fc7d76a/Module_Structure.png" style="max-width: 200px; center"/>
 
 ## How do I implement a DataCollector?
 In order to implement a DataCollector, the following steps must be followed:
