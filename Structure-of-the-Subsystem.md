@@ -1,7 +1,4 @@
 ## Introduction
-As it was said in the repository's main page:
-> The main purpose of this subsystem is to gather data from heterogeneous third-party data sources and convert them to JSON documents, and then store this information in a database.
-
 This page covers how the Subsystem works, which components does it contain, and how are they related.
 
 
@@ -23,6 +20,11 @@ DataGatheringSubsystem  # root directory
 └─── ...  # other components
 ```
 The "on the fly" mechanism recursively scans all directories under `data_modules`, importing existing `.py` files. As a result, by adding a package under the root directory, a new module is automatically imported and executed each time the Subsystem is launched. 
+
+<img src="https://trello-attachments.s3.amazonaws.com/59ddd5921691105c2bb9abaa/59ddd9d764dae3547963fdf6/4b6415a69d6f9aba1324b33e33ec21ff/Import_Sequence.png" style="max-width: 200px; center"/>
+
 ***
-:point_right: Note that data modules and the rest of the components are **totally decoupled**: Data modules are only concerned about collecting and saving data; delegating the launch, supervision and unexpected error handling tasks to the rest of the Subsystem.
+:point_right: Note that data modules and the remaining components are **totally decoupled**: Data modules are only concerned about collecting and saving data; delegating the launch, supervision and unexpected error handling tasks to the rest of the Subsystem.
 ***
+
+## How the components are linked
