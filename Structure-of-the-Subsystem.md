@@ -29,7 +29,7 @@ The "on the fly" mechanism recursively scans all directories under `data_modules
 
 
 ## DataCollectors
-DataCollectors are more than just an object with a bunch of attributes and methods. They are internally implemented as a **State Machine**, which executes one or another method depending on the presence of errors.
+DataCollectors are more than just an object with a bunch of attributes and methods. They are internally implemented as a **State Machine**, which governs method executions depending on the presence of errors.
 
 ### Expected execution
 A normal execution, where no method fails, goes through the following transition states:
@@ -37,6 +37,9 @@ A normal execution, where no method fails, goes through the following transition
 
 ### Abnormal execution
 If an error occurs during the execution of a method, the State Machine's behaviour will depend on the current state:
+<br><br>
 <img src="https://trello-attachments.s3.amazonaws.com/59f8416b0b14bb9b15fc392c/59fe1b9ab01475d5f5a69840/b378582aa926bf3d4aed3aa1cc249458/State_Machine_(Abnormal_execution).png" style="max-width: 200px; center"/>
-
-
+***
+:point_right: Clean actions are functions that allow data modules to execute code before reaching a consistent state on failure. Note that, regardless of the current state, if clean actions fail, the `ABORTED` state is reached. <br>
+To see which actions should be implemented, see this section.
+***
