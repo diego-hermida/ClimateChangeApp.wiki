@@ -143,52 +143,40 @@ class DataCollector(ABC):
         executed, and determine if there is a need to relaunch the module, or not.
         """
 
-    @CatchAndRaise(exception=CleanActionsError())
     @abstractmethod
     _clean_actions_on_collect_data()
         """
-        This method MUST be overridden, and must invoke 
-        super()._clean_actions_on_collect_data before performing further actions.
+        This method can be overridden, and must NOT invoke the super() call.
         If overridden, allows the data module to establish cleaning actions if an
-        error occurs during the execution of '_collect_data'.
-        If an error occurs during the execution of this method, it will be
-        encapsulated and re-raised as a CleanActionsError, and automatically handled.
+        error occurs during the execution of '_collect_data'. If an error occurs 
+        during the execution of this method, it will be automatically handled.
         """
 
-    @CatchAndRaise(exception=CleanActionsError())
     @abstractmethod
     _clean_actions_on_save_data()
         """
-        This method MUST be overridden, and must invoke 
-        super()._clean_actions_on_save_data before performing further actions.
+        This method can be overridden, and must NOT invoke the super() call.
         If overridden, allows the data module to establish cleaning actions if an
-        error occurs during the execution of '_save_data'.
-        If an error occurs during the execution of this method, it will be
-        encapsulated and re-raised as a CleanActionsError, and automatically handled.
+        error occurs during the execution of '_save_data'. If an error occurs 
+        during the execution of this method, it will be automatically handled.
         """
 
-    @CatchAndRaise(exception=CleanActionsError())
     @abstractmethod
     _clean_actions_on_save_state()
         """
-        This method MUST be overridden, and must invoke 
-        super()._clean_actions_on_save_state before performing further actions.
+        This method can be overridden, and must NOT invoke the super() call.
         If overridden, allows the data module to establish cleaning actions if an
-        error occurs during the execution of '_save_state'.
-        If an error occurs during the execution of this method, it will be
-        encapsulated and re-raised as a CleanActionsError, and automatically handled.
+        error occurs during the execution of '_save_state'. If an error occurs 
+        during the execution of this method, it will be automatically handled.
         """
 
-    @CatchAndRaise(exception=CleanActionsError())
     @abstractmethod
     _clean_actions_on_check_execution()
         """
-        This method MUST be overridden, and must invoke 
-        super()._clean_actions_on_check_execution before performing further actions.
+        This method can be overridden, and must NOT invoke the super() call.
         If overridden, allows the data module to establish cleaning actions if an
-        error occurs during the execution of '_check_execution'.
-        If an error occurs during the execution of this method, it will be
-        encapsulated and re-raised as a CleanActionsError, and automatically handled.
+        error occurs during the execution of '_check_execution'. If an error occurs 
+        during the execution of this method, it will be automatically handled.
         """
 
     __str__()
@@ -279,7 +267,9 @@ class MyDataCollector(DataCollector):
                                           self.state['update_frequency'])
         self.pending_work = future_time > datetime.datetime.now()
 ```
-The `DataCollector` class performs a similar operation in order to determine `pending_work`'s value.
+***
+:point_right: The `DataCollector` class performs a similar operation in order to determine `pending_work`'s value.
+***
 
 #### Mandatory fields
 The `.state` file must contain, at least, two fields:
