@@ -59,7 +59,7 @@ class DataCollector(ABC):
                           executed).
     """
 
-    run():
+    def run():
         """
         This method must NOT be overridden. Once a DataCollector instance is created, 
         simply invoke this method to perform all operations. By inheriting from 
@@ -67,7 +67,7 @@ class DataCollector(ABC):
         provided.
         """
 
-    __init__(file_path):
+    def __init__(file_path):
         """
         This method can be overridden, and must invoke super().__init__ before 
         performing further actions.
@@ -91,7 +91,7 @@ class DataCollector(ABC):
                              # Following actions
         """   
 
-    _restore_state():
+    def _restore_state():
         """
         This method can be overridden, and must invoke super()._restore_state before 
         performing further actions.
@@ -99,7 +99,7 @@ class DataCollector(ABC):
         inner objects, such as datetime.datetime and others. 
         """
 
-    _has_pending_work():
+    def _has_pending_work():
         """
         This method can be overridden, and must invoke super()._has_pending_work before 
         performing further actions.
@@ -108,7 +108,7 @@ class DataCollector(ABC):
         """
 
     @abstractmethod
-    _collect_data():
+    def _collect_data():
         """
         This method MUST be overridden, and must invoke super()._collect_data before 
         performing further actions.
@@ -118,7 +118,7 @@ class DataCollector(ABC):
         """
 
     @abstractmethod
-    _save_data():
+    def _save_data():
         """
         This method MUST be overridden, and must invoke super()._save_data before 
         performing further actions.
@@ -126,7 +126,7 @@ class DataCollector(ABC):
         'collection' instance attribute is initialized at this point to be used. 
         """
 
-    _save_state():
+    def _save_state():
         """
         This method can be overridden, and must invoke super()._save_state AFTER 
         performing further actions.
@@ -135,7 +135,7 @@ class DataCollector(ABC):
         """
 
     @abstractmethod
-    _check_execution()
+    def _check_execution()
         """
         This method MUST be overridden, and must invoke super()._check_execution before 
         performing further actions.
@@ -143,7 +143,7 @@ class DataCollector(ABC):
         executed, and determine if there is a need to relaunch the module, or not.
         """
 
-    _clean_actions_on_collect_data()
+    def _clean_actions_on_collect_data()
         """
         This method can be overridden, and must NOT invoke the super() call.
         If overridden, allows the data module to establish cleaning actions if an
@@ -151,7 +151,7 @@ class DataCollector(ABC):
         during the execution of this method, it will be automatically handled.
         """
 
-    _clean_actions_on_save_data()
+    def _clean_actions_on_save_data()
         """
         This method can be overridden, and must NOT invoke the super() call.
         If overridden, allows the data module to establish cleaning actions if an
@@ -159,7 +159,7 @@ class DataCollector(ABC):
         during the execution of this method, it will be automatically handled.
         """
 
-    _clean_actions_on_save_state()
+    def _clean_actions_on_save_state()
         """
         This method can be overridden, and must NOT invoke the super() call.
         If overridden, allows the data module to establish cleaning actions if an
@@ -167,7 +167,7 @@ class DataCollector(ABC):
         during the execution of this method, it will be automatically handled.
         """
 
-    _clean_actions_on_check_execution()
+    def _clean_actions_on_check_execution()
         """
         This method can be overridden, and must NOT invoke the super() call.
         If overridden, allows the data module to establish cleaning actions if an
@@ -175,13 +175,13 @@ class DataCollector(ABC):
         during the execution of this method, it will be automatically handled.
         """
 
-    __str__()
+    def __str__()
         """
         This method must NOT be overridden.
         Provides a simple String representation, the class name.
         """
 
-    __repr__()
+    def __repr__()
         """
         This method must NOT be overridden.
         Provides a detailed String representation, with most of its attributes.
