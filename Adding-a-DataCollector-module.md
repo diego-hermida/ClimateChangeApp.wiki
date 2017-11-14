@@ -334,6 +334,16 @@ To be precise, only certain actions are recommended:
 * Persist the error to the `state` instance attribute in a **JSON serializable** way.
 * Save collected data into a local file (as a cache) to be inserted later (if a database error occurred and don't want to lose collected data). Note that the module should manage the cache itself.
 * Remove inserted data from database if a *bulk insert* was made and some data was not inserted (if necessary).
+#### Default clean actions
+By default, the `DataCollector` class implements clean actions as follows:
+```python
+def _clean_actions_on_operation(self):
+    raise NotImplementedError('Clean actions have not been implemented.')
+```
+Since the `DataCollector` class automatically handles the `NotImplementedError` exception, it is not mandatory to override these operations.
+***
+:point_right: Any error occurred while executing clean actions will be subsequently logged (with the exception that made clean actions to be executed as its `__cause__`).
+***
 
 
 ## Singleton DataCollector instances
