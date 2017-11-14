@@ -143,7 +143,6 @@ class DataCollector(ABC):
         executed, and determine if there is a need to relaunch the module, or not.
         """
 
-    @abstractmethod
     _clean_actions_on_collect_data()
         """
         This method can be overridden, and must NOT invoke the super() call.
@@ -152,7 +151,6 @@ class DataCollector(ABC):
         during the execution of this method, it will be automatically handled.
         """
 
-    @abstractmethod
     _clean_actions_on_save_data()
         """
         This method can be overridden, and must NOT invoke the super() call.
@@ -161,7 +159,6 @@ class DataCollector(ABC):
         during the execution of this method, it will be automatically handled.
         """
 
-    @abstractmethod
     _clean_actions_on_save_state()
         """
         This method can be overridden, and must NOT invoke the super() call.
@@ -170,7 +167,6 @@ class DataCollector(ABC):
         during the execution of this method, it will be automatically handled.
         """
 
-    @abstractmethod
     _clean_actions_on_check_execution()
         """
         This method can be overridden, and must NOT invoke the super() call.
