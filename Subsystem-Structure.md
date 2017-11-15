@@ -48,4 +48,4 @@ If the DataCollector has reached the `STATE_RESTORED` state, any error will be r
 #### The exponential backoff mechanism
 DataCollectors save in their `state` the type of errors which appeared, and the number of occurrences for all of them. Besides, if an error is repeatedly raised, an **exponential backoff waiting mechanism** is implemented. Therefore, the time lapse between two consecutive errors will be increased each time the error appears. Let's see an example:
 <br><br>
-<img src="https://trello-attachments.s3.amazonaws.com/59f8416b0b14bb9b15fc392c/59fe1b9ab01475d5f5a69840/71c71041b80d478a8f5bf58320c6f40c/Backoff_example.png" style="max-width: 200px; align:center"/>
+<img src="https://trello-attachments.s3.amazonaws.com/59f8416b0b14bb9b15fc392c/59fe1b9ab01475d5f5a69840/00720cedca77e5b50c8b9d7394c14359/Backoff_example.png" style="max-width: 200px; align:center"/>
