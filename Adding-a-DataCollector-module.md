@@ -288,6 +288,7 @@ The `.state` file must contain, at least, the following fields:
     * `last_error`: A `dict`, which stores the last error's class and message.
     * `errors`: A `dict`, which stores all errors raised by the DataCollector. Each error has a counter, that stores the times the error has appeared.
     * `backoff_time`: A `dict`, which stores the next backoff time to wait before the next execution, if the same error is repeatedly raised. For further information about the **exponential backoff mechanism**, see [this section](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Subsystem-Structure#the-exponential-backoff-mechanism).
+<br>
 The following code is the translation of the previous fields to YAML syntax. All of these are required by the `DataCollector` class:
 ```yaml
 STATE_STRUCT: {update_frequency: {value: null, units: null}, last_request: null, 
