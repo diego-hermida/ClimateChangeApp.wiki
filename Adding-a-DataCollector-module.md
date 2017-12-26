@@ -39,24 +39,25 @@ class MyDataCollector(DataCollector):
 Any overridden operation **must** invoke `super().{operation}`. Depending on the method, the `super()` call will be made **before** or **after** performing any action (this aspect will be clarified in the following section). For example, overriding the `__init__` method should be like this:
 ```python
 def __init__(self):
-    super().__init__()  # super() call on __init__ method must be made before any extra action.
+   # super() call on __init__ method must be made before any extra action.
+    super().__init__()
     # Extra actions
 ```
 
 ### Method signatures
-The `DataCollector` base class inherits from ABC, which means that methods decorated with `@abstractmethod` must be overridden. Even though some methods are not decorated (since a default implementation is provided), it is recommended to revise if the default implementation covers all the requirements for the module and, otherwise, override them. <br>
+The `DataCollector` base class inherits from `ABC`, which means that methods decorated with `@abstractmethod` must be overridden. Even though some methods are not decorated (since a default implementation is provided), it is recommended to revise if the default implementation covers all the **module requirements** and override them, if not. <br>
 The `DataCollector` base class exposes the following methods:
 ```python
 class DataCollector(ABC):
     """
        Base class for all DataCollectors. This class provides:
            - Default implementation in some methods.
-           - Automatic flow control (by calling the 'run' method, all operations will also
-             be invoked, in proper order).
-           - Error handling: Any raised error is automatically handled, either by aborting
-                             the module execution, or invoking a "cleaning" method (depending
-                             on the method it's currently being executed, and whether clean
-                             actions are defined or not).
+           - Automatic flow control (by calling the 'run' method, all operations 
+             will also be invoked, in proper order).
+           - Error handling: Any raised error is automatically handled, either by
+                             aborting the module execution, or invoking a "cleaning"
+                             method (depending on the method it's currently being 
+                             executed, and whether clean actions are defined or not).
     """
     def run():
         """
@@ -74,7 +75,8 @@ class DataCollector(ABC):
         attributes:
             - advisedly_no_data_collected: Used to omit an error message when checking 
                                            execution. This value must be set to True if
-                                           the DataCollector deliberately omits data collection.
+                                           the DataCollector deliberately omits data 
+                                           collection.
             - collection: An abstraction to a MongoDB Collection, with a valid connection
                           to the database, which will be initialized the first time it's
                           used.
@@ -95,16 +97,16 @@ class DataCollector(ABC):
         This method can be overridden, and must invoke super()._restore_state before 
         performing further actions.
         Deserializes the '.state' file into a Python dict object. It also deserializes
-        inner objects, such as datetime.datetime and others (these actions must be explicitly
-        defined by the programmer). 
+        inner objects, such as datetime.datetime and others (these actions must be 
+        explicitly defined by the developer). 
         """
 
     def _has_pending_work():
         """
         This method can be overridden, and must invoke super()._has_pending_work before 
         performing further actions.
-        Determines whether module has to collect data or not. The check result must be saved
-        in the 'pending_work' instance attribute.
+        Determines whether module has to collect data or not. The check result must be
+        saved into the 'pending_work' instance attribute.
         """
 
     @Before(action=__decide_on_pending_work)
@@ -114,8 +116,8 @@ class DataCollector(ABC):
         This method MUST be overridden, and must invoke super()._collect_data before 
         performing further actions.
         Collects data from a data source, either from the Internet or from a
-        local file. If the '_has_pending_work' sets 'self.pending_work' to False, this
-        method will not be executed.
+        local file. If the '_has_pending_work' operations sets 'self.pending_work'
+        to False, neither this method nor '_save_data' will be executed.
         """
 
     @abstractmethod
@@ -193,7 +195,7 @@ class DataCollector(ABC):
 ```
 ***
 :warning: Please: **READ the documentation before coding.** <br>
-The previous section is vital in order to create stable DataCollectors and integrate them within the Subsystem.
+The previous section is **VITAL** in order to create stable DataCollectors and integrate them within the Subsystem.
 ***
 
 ### Considerations about the `.config` file
@@ -240,8 +242,8 @@ The `.state` file is writable. It might store conditions that might vary between
 ***
 
 #### What happens if the `.state` file cannot be deserialized? 
-It is unlikely to happen, but a recover mechanism is provided just in case it does. One more field **must** be added to the `.config` file, called `STATE_STRUCT`. This attribute should be a serialized Python `dict` object, which ought to have the same keys (with default values) as the '.state' file's deserialized object. <br>
-* This is how a `.state` file looks like (it might contain more fields, though):
+It is unlikely to happen, but a recover mechanism is provided just in case it does. One more field **must** be added to the `.config` file, called `STATE_STRUCT`. This attribute should be a serialized Python `dict` object, which ought to have the same keys (with default values) as the `.state` file's deserialized object. <br>
+* This is how a `.state` file looks like (less fields than the required ones are shown here, for simplicity):
 ```JSON
 {"last_request": "2017-11-11T21:05:45.323287", "update_frequency": {"value": 1, "units": "h"}}
 ```
@@ -286,10 +288,20 @@ The `.state` file must contain, at least, the following fields:
     * `last_error`: A `dict`, which stores the last error's class and message.
     * `errors`: A `dict`, which stores all errors raised by the DataCollector. Each error has a counter, that stores the times the error has appeared.
     * `backoff_time`: A `dict`, which stores the next backoff time to wait before the next execution, if the same error is repeatedly raised. For further information about the **exponential backoff mechanism**, see [this section](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Subsystem-Structure#the-exponential-backoff-mechanism).
+The following code is the translation of the previous fields to YAML syntax. All of these are required by the `DataCollector` class:
+```yaml
+STATE_STRUCT: {update_frequency: {value: null, units: null}, last_request: null, 
+               data_elements: null, inserted_elements: null, restart_required: false, 
+               last_error: null, error: null, errors: {}, 
+               backoff_time: {value: 1, units: s}}
+```
+***
+:warning: The `DataCollector` class checks at runtime that the `STATE_STRUCT` contains all the required fields. If not, the module instantiation will fail, reaching the `ABORTED` transition state.
+***
 
 #### Adding new fields
 When adding an extra field to the `.state` file, there are two options:
-* The extra field is *JSON serializable* (no extra steps, JSON library serializes and deserializes it).
+* The extra field is *JSON serializable* (no extra steps, the native JSON library serializes and deserializes it).
 * The extra field is **not** JSON serializable: The `_restore_state` and `_save_state` operations must be overridden, and a way to serialize and deserialize the extra field must be implemented. <br>
 For example, in order to deserialize a `datetime.datetime` object:
 ```python
@@ -321,10 +333,10 @@ class MyDataCollector(DataCollector):
 
 ### Checking whether the module has to collect data or not
 The Subsystem expects that each module defines its own *data update* policy. As it was said in the previous section, the `.state` file persist this policy into the mandatory fields `last_request` and `update_frequency`. <br>
-Modules must provide a default value for `update_frequency` in the `STATE_STRUCT` field within the `.config` file (this value can be subsequently updated by the DataCollector into the `state` instance attribute, to be serialized later into the `.state` file by the `_save_state` operation).
+Modules must provide a default value for `update_frequency` in the `STATE_STRUCT` field within the `.config` file (this value can be subsequently updated by the DataCollector into the `state` instance attribute, to be lately serialized into the `.state` file by the `_save_state` operation).
 
 #### Default implementation
-By default, the Subsystem uses these values (`last_request` and `update_frequency`) at the `_has_pending_work` operation, in which the current instant (`datetime.datetime.now()`) and the value of `last_request` plus the `update_frequency` are compared. If the time lapse between last request and the update frequency is enough, the `pending_work` instance attribute will be evaluated to `True`. <br>
+By default, these values (`last_request` and `update_frequency`) are used by the `_has_pending_work` operation, in which the current time instant (`datetime.datetime.now()`) and the value of `last_request` having added `update_frequency` are compared. If the time lapse between last request and the update frequency is sufficiently large, the `pending_work` instance attribute will be evaluated to `True`. <br>
 This is automatically provided by `super()._has_pending_work` when overriding the method. To perform further checks, simply override the method as follows:
 ```python
 def _has_pending_work(self):
@@ -342,13 +354,13 @@ def _has_pending_work(self):
 ***
 
 ### Clean actions
-Clean actions are functions that allow DataCollectors to perform things before aborting a module that has failed.
+Clean actions are functions that allow DataCollectors to perform *things* before aborting a module that has failed.
 ***
-:no_entry: Even though this actions allow the module to execute any code, it is **STRICTLY FORBIDDEN** to invoke DataCollector's methods. Due to the `DataCollector` class' internal implementation, an inconsistent state could be reached. <br>. See [this section](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Subsystem-Structure#datacollectors) to go deeper into the internal implementation of the Data Collector class.
+:no_entry: Even though this actions allow the module to execute any code, it is **STRICTLY FORBIDDEN** to invoke DataCollector's methods. Due to the `DataCollector` class' internal implementation, an inconsistent state could be reached. <br>. See [this section](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Subsystem-Structure#datacollectors) to go deeper into the internal implementation of the `DataCollector` class.
 
 ***
 To be precise, only certain actions are recommended:
-* Persist the error to the `state` instance attribute in a **JSON serializable** way (done by default).
+* Persist the error to the `state` instance attribute in a **JSON serializable** way (this is done by default).
 * Save collected data into a local file (as a cache) to be inserted later (if a database error occurred and don't want to lose collected data). Note that the module should manage the cache itself.
 * Remove inserted data from database if a *bulk insert* was made and some data was not inserted (if necessary).
 #### Default clean actions
@@ -357,7 +369,7 @@ By default, the `DataCollector` class *implements* clean actions as follows:
 def _clean_actions_on_operation(self):
     raise NotImplementedError('Clean actions have not been implemented.')
 ```
-Since the `DataCollector` class automatically handles the `NotImplementedError` exception, it is not mandatory to override these operations. By default, any raised error causes the DataCollector execution to be aborted.
+Since the `DataCollector` class automatically handles the `NotImplementedError` exception, it is not mandatory to override these operations. By default, any raised error causes the DataCollector execution to be **aborted**.
 ***
 :point_right: Any error occurred while executing clean actions will be subsequently logged (with the exception that made clean actions to be executed as its `__cause__`).
 ***
@@ -379,6 +391,6 @@ def __MyDataCollector(DataCollector):
 :point_right: As it can be seen, there is no need to expose the DataCollector implementation, but only the `instance` method, which provides a global access point to a single DataCollector instance (within a single Subsystem execution).
 ***
 
-## Results
+## Extra help
 By inheriting from the base `DataCollector` class, a developer who wants to create a data collector module only needs to focus on **collecting** and **saving** data. All the other existing concerns: error management, logging, state transitions, persistence of conditions... are automatically managed. <br>
 To make it even easier to implement a data module, a **template** is available here.
