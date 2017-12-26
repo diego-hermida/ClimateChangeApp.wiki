@@ -279,7 +279,7 @@ class MyDataCollector(DataCollector):
 The `.state` file must contain, at least, the following fields:
 * Fields which **must** be managed by the developer:
     * `last_request`: A `datetime.datetime` object with last request's timestamp.
-    * `update_frequency`: A `dict` with two values; `value` (of type `int`), and `units` (which must be one of the following values: `s`, `m`, `h`, `day`, `week`, `month`, `year`, `NEVER`; of type `str`)
+    * `update_frequency`: A `dict` with two values; `value` (of type `int`), and `units` (which must be one of the following values: `s`, `min`, `h`, `day`, `week`, `month`, `year`, `NEVER`; of type `str`)
     * `data_elements`: An `int`, which stores the number of collected elements by the `_collect_data` operation.
     * `inserted_elements`: An `int`, which stores the number of inserted elements into database by the `_collect_data` operation.
 * Fields that are **automatically** managed, but can be modified:
