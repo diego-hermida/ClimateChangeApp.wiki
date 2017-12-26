@@ -1,7 +1,8 @@
 ## Introduction
 The system allows adding new modules on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. This page covers all of them.
-
-
+***
+:point_right: If you have **already read** this information, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/doc/my_data_collector.zip) to download a **template** which makes it easier to implement a `DataCollector` module!
+***
 ## What is a DataCollector?
 A DataCollector consists of a group of files, stored in a package, which together are able to:
 * Collect data from the Internet or local files.
