@@ -17,9 +17,10 @@ A DataCollector consists of a group of files, stored in a package, which togethe
 A DataCollector has the following structure:
 ```python
 data_collector
-├── data_collector.config  # module configuration
-├── data_collector.py      # module implementation
-└── data_collector.state   # persistent conditions
+ ├── data_collector.config  # module configuration
+ ├── data_collector.py      # module implementation
+...
+ └── data_collector.state   # persistent conditions
 ```
 Some considerations about `.config` and `.state` files will be discussed later.
 Note that the package and all files **must** have the same name (e.g. `data_collector`). In addition, the persistent storage system will store the collected data in a structure with the same name as the module (i.e. a Collection called `data_collector` within a MongoDB instance).
@@ -132,6 +133,14 @@ class DataCollector(ABC):
         'data' instance attribute.
         """
 
+    def _check_execution()
+        """
+        This method can be overridden, and must invoke super()._check_execution before 
+        performing further actions.
+        Allows the data module to ensure all operations have successfully been 
+        executed, and determine if there is a need to relaunch the module, or not.
+        """
+
     def _save_state():
         """
         This method can be overridden, and must invoke super()._save_state AFTER 
@@ -142,44 +151,30 @@ class DataCollector(ABC):
         there was an error and it's the same as the last error.
         """
 
-    def _check_execution()
+    def is_runnable(self) -> bool:
         """
-        This method can be overridden, and must invoke super()._check_execution before 
-        performing further actions.
-        Allows the data module to ensure all operations have successfully been 
-        executed, and determine if there is a need to relaunch the module, or not.
+            Checks whether or not this DataCollector can execute the run() method.
+            :return: True, if the DataCollector can execute run(); False, otherwise.
         """
 
-    def _clean_actions_on_collect_data()
+    def finished_execution(self) -> bool:
         """
-        This method can be overridden, and must NOT invoke the super() call.
-        If overridden, allows the data module to establish cleaning actions if an
-        error occurs during the execution of '_collect_data'. If an error occurs 
-        during the execution of this method, it will be automatically handled.
-        """
-
-    def _clean_actions_on_save_data()
-        """
-        This method can be overridden, and must NOT invoke the super() call.
-        If overridden, allows the data module to establish cleaning actions if an
-        error occurs during the execution of '_save_data'. If an error occurs 
-        during the execution of this method, it will be automatically handled.
+            Checks if this DataCollector has finished its work.
+            This can be done either by reaching the FINISHED state, or raising an
+            error (and subsequently reaching the ABORTED state).
         """
 
-    def _clean_actions_on_save_state()
+    def successful_execution(self):
         """
-        This method can be overridden, and must NOT invoke the super() call.
-        If overridden, allows the data module to establish cleaning actions if an
-        error occurs during the execution of '_save_state'. If an error occurs 
-        during the execution of this method, it will be automatically handled.
+            Checks if this DataCollector was successful, i.e. if the last state 
+            is FINISHED, and the result of the '_check_execution' method was 
+            positive.
         """
 
-    def _clean_actions_on_check_execution()
+    def remove_files(self):
         """
-        This method can be overridden, and must NOT invoke the super() call.
-        If overridden, allows the data module to establish cleaning actions if an
-        error occurs during the execution of '_check_execution'. If an error occurs 
-        during the execution of this method, it will be automatically handled.
+            Removes the files attached to this DataCollector: log file and 
+            '.state' file (if exist).
         """
 
     def __str__()
@@ -288,7 +283,7 @@ The `.state` file must contain, at least, the following fields:
 * Fields that are **automatically** managed, and **CANNOT** be modified:
     * `last_error`: A `dict`, which stores the last error's class and message.
     * `errors`: A `dict`, which stores all errors raised by the DataCollector. Each error has a counter, that stores the times the error has appeared.
-    * `backoff_time`: A `dict`, which stores the next backoff time to wait before the next execution, if the same error is repeatedly raised. For further information about the **exponential backoff mechanism**, see [this section](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Subsystem-Structure#the-exponential-backoff-mechanism).
+    * `backoff_time`: A `dict`, which stores the next backoff time to wait before the next execution, if the same error is repeatedly raised. For further information about the **exponential backoff mechanism**, see [this page](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Subsystem-Structure#the-exponential-backoff-mechanism).
 <br>
 The following code is the translation of the previous fields to YAML syntax:
 
@@ -356,26 +351,6 @@ def _has_pending_work(self):
 :point_right: In case no further checks are necessary, there is no need to override the `_has_pending_work` method.
 ***
 
-### Clean actions
-Clean actions are functions that allow DataCollectors to perform *things* before aborting a module that has failed.
-***
-:no_entry: Even though this actions allow the module to execute any code, it is **STRICTLY FORBIDDEN** to invoke DataCollector's methods. Due to the `DataCollector` class' internal implementation, an inconsistent state could be reached. <br>. See [this section](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Subsystem-Structure#datacollectors) to go deeper into the internal implementation of the `DataCollector` class.
-
-***
-To be precise, only certain actions are recommended:
-* Persist the error to the `state` instance attribute in a **JSON serializable** way (this is done by default).
-* Save collected data into a local file (as a cache) to be inserted later (if a database error occurred and don't want to lose collected data). Note that the module should manage the cache itself.
-* Remove inserted data from database if a *bulk insert* was made and some data was not inserted (if necessary).
-#### Default clean actions
-By default, the `DataCollector` class *implements* clean actions as follows:
-```python
-def _clean_actions_on_operation(self):
-    raise NotImplementedError('Clean actions have not been implemented.')
-```
-Since the `DataCollector` class automatically handles the `NotImplementedError` exception, it is not mandatory to override these operations. By default, any raised error causes the DataCollector execution to be **aborted**.
-***
-:point_right: Any error occurred while executing clean actions will be subsequently logged (with the exception that made clean actions to be executed as its `__cause__`).
-***
 
 ## Singleton DataCollector instances
 The last convention that must be met is that each data collector module should expose a `instance` method that allows external modules to use the DataCollector class. It can be done as follows:
@@ -383,7 +358,7 @@ The last convention that must be met is that each data collector module should e
 
 def instance() -> DataCollector:
     global __singleton
-    if __singleton is None:
+    if __singleton is None or __singleton.finished_execution():
         __singleton = __FutureEmissionsDataCollector()
     return __singleton
 
