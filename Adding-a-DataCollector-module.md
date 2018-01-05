@@ -56,10 +56,8 @@ class DataCollector(ABC):
            - Default implementation in some methods.
            - Automatic flow control (by calling the 'run' method, all operations 
              will also be invoked, in proper order).
-           - Error handling: Any raised error is automatically handled, either by
-                             aborting the module execution, or invoking a "cleaning"
-                             method (depending on the method it's currently being 
-                             executed, and whether clean actions are defined or not).
+           - Error handling: Any raised error is automatically handled, by aborting
+                             the module execution.
     """
     def run():
         """
