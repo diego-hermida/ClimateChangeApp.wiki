@@ -13,8 +13,8 @@ Deploying the Subsystem is easy if the requirements are satisfied. Please read c
 
 ### 1. Get the latest release of the Subsystem.
 The last release of the Subsystem is available from:
-  - [here](https://github.com/diego-hermida/DataGatheringSubsystem/archive/v1.0.1-beta.zip) (as a `.zip` file) 
-  - [here](https://github.com/diego-hermida/DataGatheringSubsystem/archive/v1.0.1-beta.tar.gz) (as a `.tar.gz` file).
+  - [here](https://github.com/diego-hermida/DataGatheringSubsystem/archive/v1.0.2-beta.zip) (as a `.zip` file) 
+  - [here](https://github.com/diego-hermida/DataGatheringSubsystem/archive/v1.0.2-beta.tar.gz) (as a `.tar.gz` file).
 
 ### 2. Unpack it, with `unzip` or `tar`.
 
