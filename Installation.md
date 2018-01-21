@@ -25,30 +25,22 @@ $ cd DataGatheringSubsystem-{VERSION}
 ``` 
 
 
-### 4. Initialize and start the **MongoDB** service.
+### 4. Make the install script runnable.
 ```bash
-$ docker-compose up -d mongodb
-```
-> The `-d` argument will run the service in the background.
-
-We can verify that the MongoDB service is available by entering:
-
-```
-$ docker container list
-CONTAINER ID    IMAGE           COMMAND                   CREATED       STATUS       PORTS                       NAMES
-05b8e0bf3e36    mongo:latest    "docker-entrypoint..."    3 secs ago    Up 5 secs    0.0.0.0:27017->27017/tcp    mongodb
+$ chmod +x install.sh
 ```
 
-### 5. Build the Subsystem service.
+### 5. Run the installation script.
 ```bash
-$ docker-compose build --build-arg LOCALHOST_IP={IP} [--build-arg SKIP_DEPLOY=true] subsystem
+$ ./install.sh LOCALHOST_IP=xxx.xxx.xxx.xxx [SKIP_DEPLOY=true]
 ```
-> :warning: Due to `[BUG-015]`, it is necessary to pass the host's IPv4 as an argument (`LOCALHOST_IP`) to the build command.
+> :warning: Due to `[BUG-015]`, it is necessary to pass the host's IPv4 address as an argument (`LOCALHOST_IP`) to the install command.
 
 > :point_right: By adding `SKIP_DEPLOY=true` to the build command, the deploy operations will be skipped. <br>
 > **NOTE**: Use this feature only for hot-swapping the Subsystem with a later release. Thus, the existing data, logs and `.state` files won`t be erased. Please, **ensure backward compatibility with the existing system**.
 
 At this point, the Subsystem will:
+- Initialise the MongoDB service.
 - Perform deploy actions (if the `SKIP_DEPLOY` build argument was not set):
     - Erase the application database in MongoDB (if exists).
     - Create the application database user IN MongoDB (if does not exist).
@@ -64,6 +56,8 @@ After all the generated output, we should see something similar to:
 
 Successfully built 435beb387756
 Successfully tagged diegohermida/data_gathering_subsystem:{VERSION}
+
+The Data Gathering Subsystem has been successfully built.
 ```
 The previous image is runnable itself via `docker run`. However, this would only execute the Subsystem **once**. In order to get periodical executions, we will use [cron](https://en.wikipedia.org/wiki/Cron). <br>
 
