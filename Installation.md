@@ -20,18 +20,18 @@ The last release of the Subsystem is available from:
 
 
 ### 3. Get into the project root directory.
-```bash
+```
 $ cd DataGatheringSubsystem-{VERSION}
 ``` 
 
 
 ### 4. Make the install script runnable.
-```bash
+```
 $ chmod +x install.sh
 ```
 
 ### 5. Run the installation script.
-```bash
+```
 $ ./install.sh LOCALHOST_IP=xxx.xxx.xxx.xxx [SKIP_DEPLOY=true]
 ```
 > :warning: Due to `[BUG-015]`, it is necessary to pass the host's IPv4 address as an argument (`LOCALHOST_IP`) to the install command.
