@@ -12,9 +12,7 @@ The only requirements to install the Subsystem are:
 Deploying the Subsystem is easy if the requirements are satisfied. Please read carefully these steps, since minor errors can bring down all the installation process.
 
 ### 1. Get the latest release of the Subsystem.
-The last release of the Subsystem is available from:
-  - [here](https://github.com/diego-hermida/DataGatheringSubsystem/archive/v1.0.3-beta.zip) (as a `.zip` file) 
-  - [here](https://github.com/diego-hermida/DataGatheringSubsystem/archive/v1.0.3-beta.tar.gz) (as a `.tar.gz` file).
+The last release of the Subsystem is available from [here](https://github.com/diego-hermida/DataGatheringSubsystem/releases/latest).
 
 ### 2. Unpack it, with `unzip` or `tar`.
 
