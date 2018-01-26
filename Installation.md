@@ -59,10 +59,11 @@ After all the generated output, we should see something similar to:
 ```bash
 ...
 
-Successfully built 435beb387756
-Successfully tagged diegohermida/data_gathering_subsystem:{VERSION}
+Successfully built eefca48e71c9
+Successfully tagged diegohermida/data_gathering_subsystem:1.1
 
-The Data Gathering Subsystem has been successfully built.
+> The Data Gathering Subsystem has been successfully built.
+
 ```
 The previous image is runnable itself via `docker run`. However, this would only execute the Subsystem **once**. In order to get periodical executions, we will use [cron](https://en.wikipedia.org/wiki/Cron). <br>
 
