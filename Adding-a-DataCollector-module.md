@@ -1,8 +1,8 @@
 ## Introduction
 The system allows adding new modules on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. This page covers all of them.
-***
-:point_right: If you have **already read** this information, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/doc/my_data_collector.zip) to download a **template** which makes it easier to implement a `DataCollector` module!
-***
+
+> :point_right: If you have **already read** this information, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/doc/my_data_collector.zip) to download a **template** which makes it easier to implement a `DataCollector` module!
+
 ## What is a DataCollector?
 A DataCollector consists of a group of files, stored in a package, which together are able to:
 * Collect data from the Internet or local files.
@@ -187,16 +187,14 @@ class DataCollector(ABC):
         Provides a detailed String representation, with most of its attributes.
         """
 ```
-***
-:warning: Please: **READ the documentation before coding.** <br>
+
+> :warning: Please: **READ the documentation before coding.** <br>
 The previous section is **VITAL** in order to create stable DataCollectors and integrate them within the Subsystem.
-***
 
 ### Considerations about the `.config` file
 Module configuration should be placed in this file, to avoid hardcoding properties and constants. The configuration is loaded when the `__init__` method is invoked, and it's accessible via the `config` instance attribute.
-***
-:warning: The `.config` file must have [YAML syntax](https://pyyaml.org/wiki/PyYAMLDocumentation), since PyYAML is used in order to deserialize the file into a Python object.
-***
+
+> :warning: The `.config` file must have [YAML syntax](https://pyyaml.org/wiki/PyYAMLDocumentation), since PyYAML is used in order to deserialize the file into a Python object.
 
 #### An example of `.config` file (note YAML syntax is used): 
 ```yaml
@@ -209,9 +207,8 @@ TOKENS:
 
 MAX_REQUESTS_PER_TOKEN_AND_MINUTE: 50
 ```
-***
-:warning: The `.config` file should be read-only. To store persistent conditions, the `.state` file should be used instead.
-***
+
+> :warning: The `.config` file should be read-only. To store persistent conditions, the `.state` file should be used instead.
 
 #### Using `.config` file's contents within the code:
 ```python
@@ -231,9 +228,8 @@ class MyDataCollector(DataCollector):
 
 ### Considerations about the `.state` file
 The `.state` file is writable. It might store conditions that might vary between module executions, flags which indicate conditions for the next execution, etc.
-***
-:warning: This file must be JSON serializable, since the standard JSON library is used to deserialize it to a Python `dict` object.
-***
+
+> :warning: This file must be JSON serializable, since the standard JSON library is used to deserialize it to a Python `dict` object.
 
 #### What happens if the `.state` file cannot be deserialized? 
 It is unlikely to happen, but a recover mechanism is provided just in case it does. One more field **must** be added to the `.config` file, called `STATE_STRUCT`. This attribute should be a serialized Python `dict` object, which ought to have the same keys (with default values) as the `.state` file's deserialized object. <br>
@@ -265,9 +261,8 @@ class MyDataCollector(DataCollector):
                                           self.state['update_frequency'])
         self.pending_work = future_time > datetime.datetime.now()
 ```
-***
-:point_right: The `DataCollector` class performs a similar operation in order to determine `pending_work`'s value.
-***
+
+> :point_right: The `DataCollector` class performs a similar operation in order to determine `pending_work`'s value.
 
 #### Mandatory fields
 The `.state` file must contain, at least, the following fields:
@@ -291,9 +286,8 @@ STATE_STRUCT: {update_frequency: {value: null, units: null}, last_request: null,
                last_error: null, error: null, errors: {}, 
                backoff_time: {value: 1, units: s}}
 ```
-***
-:warning: The `DataCollector` class checks at runtime that the `STATE_STRUCT` contains all the required fields. If not, the module instantiation **will fail**, reaching the `ABORTED` transition state.
-***
+
+> :warning: The `DataCollector` class checks at runtime that the `STATE_STRUCT` contains all the required fields. If not, the module instantiation **will fail**, reaching the `ABORTED` transition state.
 
 #### Adding new fields
 When adding an extra field to the `.state` file, there are two options:
@@ -323,9 +317,8 @@ class MyDataCollector(DataCollector):
          # In this method, super() is invoked AFTER custom actions.
         super()._save_state()
 ````
-***
-:warning: Since the `.state` file is writable, a concurrent access mechanism should be implemented if the module works with multiple threads. However, by default, the Subsystem only creates a **single instance** per DataCollector and execution, so there is no need to use locks or semaphores.
-***
+
+> :warning: Since the `.state` file is writable, a concurrent access mechanism should be implemented if the module works with multiple threads. However, by default, the Subsystem only creates a **single instance** per DataCollector and execution, so there is no need to use locks or semaphores.
 
 ### Checking whether the module has to collect data or not
 The Subsystem expects that each module defines its own *data update* policy. As it was said in the previous section, the `.state` file persist this policy into the mandatory fields `last_request` and `update_frequency`. <br>
@@ -345,9 +338,7 @@ def _has_pending_work(self):
     # value that allows the execution of the '_collect_data' and '_save_data' operations.
     self.pending_work = self.pending_work and check_1 and ... and check_n  
 ```
-***
-:point_right: In case no further checks are necessary, there is no need to override the `_has_pending_work` method.
-***
+> :point_right: In case no further checks are necessary, there is no need to override the `_has_pending_work` method.
 
 
 ## Singleton DataCollector instances
@@ -363,13 +354,11 @@ def instance() -> DataCollector:
 def __MyDataCollector(DataCollector):
     # Override all required methods
 ```
-***
-:point_right: As it can be seen, there is no need to expose the DataCollector implementation, but only the `instance` method, which provides a global access point to a single DataCollector instance (within a single Subsystem execution).
-***
+
+> :point_right: As it can be seen, there is no need to expose the DataCollector implementation, but only the `instance` method, which provides a global access point to a single DataCollector instance (within a single Subsystem execution).
 
 ## Extra help
 By inheriting from the base `DataCollector` class, a developer who wants to create a data collector module only needs to focus on **collecting** and **saving** data. All the other existing concerns: error management, logging, state transitions, persistence of conditions... are automatically managed. <br>
 To make it even easier to implement a data module, a **template** is available [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/doc/my_data_collector.zip). <br>
-***
-:point_right: If this link is unavailable, the same **template** can be found under the `doc` folder at the `master` branch of this repository.
-***
+
+> :point_right: If this link is unavailable, the same **template** can be found under the `doc` folder at the `master` branch of this repository.
