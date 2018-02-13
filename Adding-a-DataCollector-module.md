@@ -373,12 +373,14 @@ The last convention that must be met is that each data collector module should e
 def instance(log_to_file=True, log_to_stdout=True) -> DataCollector:
     global _singleton
     if not _singleton or _singleton and _singleton.finished_execution():
-        _singleton = _MyDataCollector(log_to_file=log_to_file, log_to_stdout=log_to_stdout)
+        _singleton = _MyDataCollector(log_to_file=log_to_file, 
+                                      log_to_stdout=log_to_stdout)
     return _singleton
 
 def _MyDataCollector(DataCollector):
     def __init__(self, log_to_file=True, log_to_stdout=True):
-        super().__init__(file_path=__file__, log_to_file=log_to_file, log_to_stdout=log_to_stdout)
+        super().__init__(file_path=__file__, log_to_file=log_to_file, 
+                         log_to_stdout=log_to_stdout)
 
     # Override all required methods
 ```
