@@ -1,0 +1,19 @@
+The Data Gathering Subsystem allows the developer to **configure** some parameters, either at installation time or by editing its `.config` files. 
+
+## Installation
+All the configurable parameters at installation can be found in the [installation page]().
+
+## Configuration files
+The Subsystem allows the developer to configure not only the parameters contained in the `.config` files, but also any implementation aspect, since it's open-source. <br>
+However, **indiscriminately changing** configuration may lead into buggy code. The next sections cover which aspects are **safe to modify**.
+> :point_right: Next sections assume that `/` points to the location of the Data Gathering Subsystem base package.
+
+### Base configuration file
+These files can be found at `/config`. The reason why there are 3 different `.config` files is explained [here](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Subsystem-Overview#structure). Their configurable aspects are:
+
+|              Key                 | Explanation |
+| :------------------------------: | :---------- |
+| `DATA_GATHERING_SUBSYSTEM_VERSION` | The current Subsystem version. It should be a short, self-descriptive string (e.g. `v2.0.1-beta`). This field must have the same value as the Subsystem's *docker image* version (in `docker-compose.yml`).         |
+| `MAX_RECOMMENDED_DATA_COLLECTORS`  | The faster DataCollectors are, the more they can be executed. If the number of data modules (i.e. number of packages under `/data_modules`) is higher than this value, the Subsystem will emit a warn message. <br>:point_right: The default value is `12`.         |
+| `SUBSYSTEM_TIMEOUT`                | By default, the Subsystem should be executed **every 5 minutes** (CRON job). If the execution period is modified, this parameter also should.<br>:point_right: The default value is `270` (4 min 30 s).          |
+| :warning: `SUBSYSTEM_INSTANCE_ID` :warning:          | This is the ID of the Subsystem instance. If you are planning to deal with multiple Subsystem instances, please remember that this value **MUST** be **unique**. <br>:point_right: The default value is `1`.          |
