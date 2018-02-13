@@ -45,7 +45,7 @@ Once the Subsystem structure has been explained, this section will cover all its
 
 ## API
 The Data Gathering Subsystem **API** is designed to provide an **unified interface** to external components. <br>
-To avoid lengthening this section too much, all the aspects related to this component have been detailed [here]().
+To avoid lengthening this section too much, all the aspects related to this component have been detailed [here](https://github.com/diego-hermida/ClimateChangeApp/wiki/The-Data-Gathering-Subsystem-API).
 
 ## Finite executions
 The Data Gathering Subsystem is executed **every 5 minutes** (CRON job). Each execution has a **timeout** (4 min 30 s, by default). If the timeout is reached, then the whole execution will be aborted. 
@@ -53,7 +53,7 @@ The Data Gathering Subsystem is executed **every 5 minutes** (CRON job). Each ex
 
 ## Scalability and replication
 Each DataCollector is executed in its **own thread**. When these lines were being written, the deployed Subsystem (v1.1.1) had 11 DataCollectors. Now, imagine having dozens of them: The Subsystem would be clearly overloaded and, since executions are finite, they would be timed out before all DataCollectors have ended → data loss. <br>
-To solve this issue, it is necessary to **scale** the Subsystem, by following the steps detailed [here]().
+To solve this issue, it is necessary to **scale** the Subsystem, by following the steps detailed [here](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Scalability-and-Replication).
 
 ## Statistics
 In every execution, the Supervisor component generates a detailed **execution report** (per Data Gathering Subsystem instance), which is saved in the database (MongoDB). It provides statistics:
