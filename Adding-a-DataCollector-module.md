@@ -1,7 +1,7 @@
 ## Introduction
 The system allows adding new modules on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. This page covers all of them.
 
-> :point_right: If you have **already read** this information, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/doc/my_data_collector.zip) to download a **template** which makes it easier to implement a `DataCollector` module!
+> :point_right: If you have **already read** this information, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/blob/master/data_gathering_subsystem/doc/my_data_collector.zip) to download a **template** which makes it easier to implement a `DataCollector` module!
 
 ## What is a DataCollector?
 A DataCollector consists of a group of files, stored in a package, which together are able to:
@@ -208,7 +208,7 @@ TOKENS:
 MAX_REQUESTS_PER_TOKEN_AND_MINUTE: 50
 ```
 
-> :warning: The `.config` file should be read-only. To store persistent conditions, the `.state` file should be used instead.
+> :warning: The `.config` file should be read-only. To store persistent conditions, you should use the `.state` file instead.
 
 #### Using `.config` file's contents within the code:
 ```python
@@ -219,6 +219,7 @@ class MyDataCollector(DataCollector):
     # ...
 
     def _collect_data(self):
+        super()._collect_data()  # super() call. Important!
         # .config file contents are accesible via self.config as a 'dict' object.
         for token in self.config['TOKENS']:
             url = self.config['URL'].replace('{TOKEN}', token)
@@ -239,11 +240,15 @@ It is unlikely to happen, but a recover mechanism is provided just in case it do
 ```
 If this file cannot be deserialized, the DataCollector will use the `STATE_STRUCT` to reach a consistent state. To do so, the `.config ` file should include a field such like this:
 ```yaml
-# Previous fields
+# ...
 
-STATE_STRUCT: {last_request: null, update_frequency: {value: 1, units: 'h'}}
+STATE_STRUCT: 
+    last_request: null
+    update_frequency: 
+        value: 1
+        units: h
 
-# Following fields
+# ...
 ````
 The `_restore_state` operation automatically uses the `STATE_STRUCT` to reach a consistent state if deserialization fails.
 
@@ -256,6 +261,7 @@ class MyDataCollector(DataCollector):
     # ...
 
     def _has_pending_work():
+        super()._hast_pending_work()
         # 'last_request' it's updated everytime '_collect_data' is executed.
         future_time = datetime_plus_timedelta(self.state['last_request'], 
                                           self.state['update_frequency'])
@@ -267,8 +273,8 @@ class MyDataCollector(DataCollector):
 #### Mandatory fields
 The `.state` file must contain, at least, the following fields:
 * Fields which **must** be managed by the developer:
-    * `last_request`: A `datetime.datetime` object with last request's timestamp.
-    * `update_frequency`: A `dict` with two values; `value` (of type `int`), and `units` (which must be one of the following values: `s`, `min`, `h`, `day`, `week`, `month`, `year`, `NEVER`; of type `str`)
+    * `last_request`: A `datetime.datetime` object with last request's timestamp (must be serialized and deserialized).
+    * `update_frequency`: A `dict` with two values; `value` (of type `int`), and `units` (which must be one of the following values: `s`, `min`, `h`, `day`, `NEVER`; of type `str`)
     * `data_elements`: An `int`, which stores the number of collected elements by the `_collect_data` operation.
     * `inserted_elements`: An `int`, which stores the number of inserted elements into database by the `_collect_data` operation.
 * Fields that are **automatically** managed, but can be modified:
@@ -281,10 +287,20 @@ The `.state` file must contain, at least, the following fields:
 The following code is the translation of the previous fields to YAML syntax:
 
 ```yaml
-STATE_STRUCT: {update_frequency: {value: null, units: null}, last_request: null, 
-               data_elements: null, inserted_elements: null, restart_required: false, 
-               last_error: null, error: null, errors: {}, 
-               backoff_time: {value: 1, units: s}}
+STATE_STRUCT:
+    update_frequency:
+        value: null
+        units: null
+    last_request: null
+    data_elements: null
+    inserted_elements: null
+    restart_required: false
+    last_error: null
+    error: null
+    errors: {}
+    backoff_time:
+        value: 1
+        units: s
 ```
 
 > :warning: The `DataCollector` class checks at runtime that the `STATE_STRUCT` contains all the required fields. If not, the module instantiation **will fail**, reaching the `ABORTED` transition state.
@@ -340,18 +356,30 @@ def _has_pending_work(self):
 ```
 > :point_right: In case no further checks are necessary, there is no need to override the `_has_pending_work` method.
 
+### Execution validation
+DataCollectors execute a validation operation (`_check_execution`) once its data collection has finished. The execution will be:
+- **Successful**, if:
+    - If all collected elements were saved.
+    - If the data collection has been **deliberatedly** stopped. To indicate this to the check operation, the value of `self.advisedly_no_data_collected` must be previously set to `True`. If not set, the data collection will fail with a `PendingWorkAndNoDataCollectedError`.
+    - If there was no pending work, and no error was detected.
+- **Unsuccessful**, otherwise.
+> :point_right: In order to know the execution result, you can make a call to the `self.successful_execution` method.
+
 
 ## Singleton DataCollector instances
 The last convention that must be met is that each data collector module should expose a `instance` method that allows external modules to use the DataCollector class. It can be done as follows:
 ```python
 
-def instance() -> DataCollector:
-    global __singleton
-    if __singleton is None or __singleton.finished_execution():
-        __singleton = __FutureEmissionsDataCollector()
-    return __singleton
+def instance(log_to_file=True, log_to_stdout=True) -> DataCollector:
+    global _singleton
+    if not _singleton or _singleton and _singleton.finished_execution():
+        _singleton = _MyDataCollector(log_to_file=log_to_file, log_to_stdout=log_to_stdout)
+    return _singleton
 
-def __MyDataCollector(DataCollector):
+def _MyDataCollector(DataCollector):
+    def __init__(self, log_to_file=True, log_to_stdout=True):
+        super().__init__(file_path=__file__, log_to_file=log_to_file, log_to_stdout=log_to_stdout)
+
     # Override all required methods
 ```
 
@@ -359,6 +387,6 @@ def __MyDataCollector(DataCollector):
 
 ## Extra help
 By inheriting from the base `DataCollector` class, a developer who wants to create a data collector module only needs to focus on **collecting** and **saving** data. All the other existing concerns: error management, logging, state transitions, persistence of conditions... are automatically managed. <br>
-To make it even easier to implement a data module, a **template** is available [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/doc/my_data_collector.zip). <br>
+To make it even easier to implement a data module, a **template** is available [here](https://github.com/diego-hermida/DataGatheringSubsystem/blob/master/data_gathering_subsystem/doc/my_data_collector.zip). <br>
 
 > :point_right: If this link is unavailable, the same **template** can be found under the `doc` folder at the `master` branch of this repository.
