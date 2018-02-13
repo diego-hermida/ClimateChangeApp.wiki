@@ -2,6 +2,7 @@ The Data Gathering Subsystem allows the developer to **configure** some paramete
 
 ## Installation
 All the configurable parameters at installation can be found in the [installation page]().
+<br><br>
 
 ## Configuration files
 The Subsystem allows the developer to configure not only the parameters contained in the `.config` files, but also any implementation aspect, since it's open-source. <br>
@@ -20,6 +21,9 @@ These files can be found at `/config`. The reason why there are 3 different `.co
 | `DATA_MODULES_PATH`                | Absolute path to `/data_modules`.<br> :page_facing_up: `dev_config.config` |
 | `ROOT_DATA_GATHERING_SUBSYSTEM_` `FOLDER`                | Absolute path to `/`.<br> :page_facing_up: `dev_config.config` |
 | `DATA_GATHERING_SUBSYSTEM_STATE_` `FILES_ROOT_FOLDER`    | Absolute path to the **state files'** root directory. <br>:point_right: The default value is `~/DataSubsystems/state/data_gathering_subsystem/`.<br> :page_facing_up: `dev_config.config` |
-> :point_right: The `docker_config.config` should not be modified, unless you are planning to edit the `Dockerfile` and `docker-compose.yml` files.
+> :point_right: The `docker_config.config` should remain untouched, unless you are planning to edit the `Dockerfile` and `docker-compose.yml` files.
 
-### 
+### Related configuration files
+Even though these files **are not** part of the Subsystem, changes in them will also affect its behaviour. These files are:
+- `global_config.config` (and `dev_global_config.config` & `docker_global_config.config`).
+- `log_util.config`.
