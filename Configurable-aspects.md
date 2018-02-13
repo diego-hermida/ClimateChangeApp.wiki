@@ -18,7 +18,7 @@ These files can be found at `/config`. The reason why there are 3 different `.co
 | `SUBSYSTEM_TIMEOUT`                | By default, the Subsystem should be executed **every 5 minutes** (CRON job). If the execution period is modified, this parameter also should.<br>:point_right: The default value is `270` (4 min 30 s).<br> :page_facing_up: `config.config` |
 | :warning: `SUBSYSTEM_INSTANCE_ID` :warning:          | This is the ID of the Subsystem instance. If you are planning to deal with multiple Subsystem instances, please remember that this value **MUST** be **unique**. <br>:point_right: The default value is `1`.<br> :page_facing_up: `config.config` |
 | `DATA_MODULES_PATH`                | Absolute path to `/data_modules`.<br> :page_facing_up: `dev_config.config` |
-| `ROOT_DATA_GATHERING_SUBSYSTEM_FOLDER`                | Absolute path to `/`.<br> :page_facing_up: `dev_config.config` |
+| `ROOT_DATA_GATHERING_SUBSYSTEM_` `FOLDER`                | Absolute path to `/`.<br> :page_facing_up: `dev_config.config` |
 | `DATA_GATHERING_SUBSYSTEM_STATE_` `FILES_ROOT_FOLDER`    | Absolute path to the **state files'** root directory. <br>:point_right: The default value is `~/DataSubsystems/state/data_gathering_subsystem/`.<br> :page_facing_up: `dev_config.config` |
 > :point_right: The `docker_config.config` should not be modified, unless you are planning to edit the `Dockerfile` and `docker-compose.yml` files.
 
