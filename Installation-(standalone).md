@@ -24,7 +24,7 @@ The latest release of the Subsystem is available from [here](https://github.com/
     $ unzip ClimateChangeApp-{VERSION}.zip
     ```
 
-### 3. Get into the project root directory.
+### 3. Get into the Subsystem root directory.
 ```
 $ cd ClimateChangeApp-{VERSION}/data_gathering_subsystem/
 ``` 
