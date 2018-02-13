@@ -11,9 +11,12 @@ However, **indiscriminately changing** configuration may lead into buggy code. T
 ### Base configuration file
 These files can be found at `/config`. The reason why there are 3 different `.config` files is explained [here](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Subsystem-Overview#structure). Their configurable aspects are:
 
-|              Key                 | Explanation |
-| :------------------------------: | :---------- |
-| `DATA_GATHERING_SUBSYSTEM_VERSION` | The current Subsystem version. It should be a short, self-descriptive string (e.g. `v2.0.1-beta`). This field must have the same value as the Subsystem's *docker image* version (in `docker-compose.yml`).         |
-| `MAX_RECOMMENDED_DATA_COLLECTORS`  | The faster DataCollectors are, the more they can be executed. If the number of data modules (i.e. number of packages under `/data_modules`) is higher than this value, the Subsystem will emit a warn message. <br>:point_right: The default value is `12`.         |
-| `SUBSYSTEM_TIMEOUT`                | By default, the Subsystem should be executed **every 5 minutes** (CRON job). If the execution period is modified, this parameter also should.<br>:point_right: The default value is `270` (4 min 30 s).          |
-| :warning: `SUBSYSTEM_INSTANCE_ID` :warning:          | This is the ID of the Subsystem instance. If you are planning to deal with multiple Subsystem instances, please remember that this value **MUST** be **unique**. <br>:point_right: The default value is `1`.          |
+|                Key                 | Explanation | Config file |
+| :--------------------------------: | :---------- | :---------: |
+| `DATA_GATHERING_SUBSYSTEM_VERSION` | The current Subsystem version. It should be a short, self-descriptive string (e.g. `v2.0.1-beta`). This field must have the same value as the Subsystem's *docker image* version (in `docker-compose.yml`).         | `config.config` |
+| `MAX_RECOMMENDED_DATA_COLLECTORS`  | The faster DataCollectors are, the more they can be executed. If the number of data modules (i.e. number of packages under `/data_modules`) is higher than this value, the Subsystem will emit a warn message. <br>:point_right: The default value is `12`.         | `config.config` |
+| `SUBSYSTEM_TIMEOUT`                | By default, the Subsystem should be executed **every 5 minutes** (CRON job). If the execution period is modified, this parameter also should.<br>:point_right: The default value is `270` (4 min 30 s).          | `config.config` |
+| :warning: `SUBSYSTEM_INSTANCE_ID` :warning:          | This is the ID of the Subsystem instance. If you are planning to deal with multiple Subsystem instances, please remember that this value **MUST** be **unique**. <br>:point_right: The default value is `1`.          | `config.config` |
+| `DATA_MODULES_PATH`                | Absolute path to `/data_modules`. |  `dev_config.config` |
+| `ROOT_DATA_GATHERING_SUBSYSTEM_FOLDER`                | Absolute path to `/`. |  `dev_config.config` |
+| `DATA_GATHERING_SUBSYSTEM_STATE_FILES_ROOT_FOLDER`    | Absolute path to the **state files'** root directory. <br>:point_right: The default value is `~/DataSubsystems/state/data_gathering_subsystem/`. |  `dev_config.config` |
