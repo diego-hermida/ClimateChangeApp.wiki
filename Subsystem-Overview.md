@@ -99,10 +99,8 @@ As it was said before, the Subsystem handles errors and invokes the DataCollecto
 ### The State Machine mechanism
 DataCollectors are more than just an object with a bunch of attributes and methods. They are internally implemented as a **State Machine**, which governs the DataCollector execution. The Subsystem considers two types of executions:
 - **Expected**: No exceptions are raised.
-- **Unexpected**: An exception is raised in some method.
-The first type of executions always reach the `FINISHED` transition state, while the second ones reach the `ABORTED` state. Specifically, the transition states (and the methods that allow transitions) are:
-<img src="https://trello-attachments.s3.amazonaws.com/5a42b226be0a4d309f6c2d43/5a4ca975d690e5f027aeefbc/3d0a28faf91bb4dd296ad40504cb6561/StateMachine.png" style="max-width: 200px; align:center"/>
-
+- **Unexpected**: An exception is raised in some method. <br>
+The first type of executions always reach the `FINISHED` transition state, while the second ones reach the `ABORTED` state.
 ### The exponential backoff mechanism
 If the faulty DataCollector has reached the `STATE_RESTORED` state, any error occurred will be recorded to the `state` instance attribute, to be subsequently persisted to the `.state` file. <br>
 DataCollectors save in their `state` the type of raised errors and the number of occurrences for all of them. Besides, if an error is repeatedly raised, an **exponential backoff waiting mechanism** is implemented. Therefore, the time lapse between two consecutive errors will be increased each time the error appears (reducing the overhead of the Subsystem). Let's see an example:
