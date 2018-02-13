@@ -1,7 +1,7 @@
 The Data Gathering Subsystem allows the developer to **configure** some parameters, either at installation time or by editing its `.config` files. 
 
 ## Installation
-All the configurable parameters at installation can be found in the [installation page]().
+All the configurable parameters at installation can be found in the [installation page](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Installation-(standalone)).
 <br><br>
 
 ## Configuration files
