@@ -12,21 +12,21 @@ The only requirements to install the Subsystem are:
 Deploying the Subsystem is easy if the requirements are satisfied. Please read carefully these steps, since minor errors can bring down all the installation process.
 
 ### 1. Get the latest release of the Subsystem.
-The latest release of the Subsystem is available from [here](https://github.com/diego-hermida/DataGatheringSubsystem/releases/latest).
+The latest release of the Subsystem is available from [here](https://github.com/diego-hermida/ClimateChangeApp/releases/latest).
 
 ### 2. Unpack the release content.
 - If downloaded as a `.tar.gz` file:
     ```
-    $ tar -xzvf DataGatheringSubsystem-{VERSION}.tar.gz
+    $ tar -xzvf ClimateChangeApp-{VERSION}.tar.gz
     ```
 - If dowloaded as a `.zip` file:
     ```
-    $ unzip DataGatheringSubsystem-{VERSION}.zip
+    $ unzip ClimateChangeApp-{VERSION}.zip
     ```
 
 ### 3. Get into the project root directory.
 ```
-$ cd DataGatheringSubsystem-{VERSION}
+$ cd ClimateChangeApp-{VERSION}/data_gathering_subsystem/
 ``` 
 
 
@@ -109,7 +109,7 @@ $ crontab -e
 ```
 **6.5.** Paste this content at the end of the file (and confirm changes once done):
 ```
-*/5 * * * * /usr/bin/docker run --rm --name data_gathering_subsystem -v ~/DataGatheringSubsystem/log:/DataGatheringSubsystem/log -v ~/DataGatheringSubsystem/state:/DataGatheringSubsystem/state diegohermida/data_gathering_subsystem:1.0
+*/5 * * * * /usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0
 ```
 > :warning: It's vital that a **new, empty line** is the last content of the `crontab` file. If you're not sure, you'd better check it out: <br><br>
 > **"Although cron requires that each entry in a crontab end  in  a  newline
@@ -122,9 +122,9 @@ $ crontab -e
 ```
 $ crontab -l
 # m h  dom mon dow   command
-*/5 * * * * /usr/bin/docker run --rm --name data_gathering_subsystem -v ~/DataGatheringSubsystem/log:/DataGatheringSubsystem/log -v ~/DataGatheringSubsystem/state:/DataGatheringSubsystem/state diegohermida/data_gathering_subsystem:1.0
+*/5 * * * * /usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0
 ```
-**6.7.** **Optional**: Install a mail client, to see the execution output (even though this can be achieved by reading the contents of the log and `.state` files, inside `~/DataGatheringSubsystem/log` and `~/DataGatheringSubsystem/state`, respectively).
+**6.7.** **Optional**: Install a mail client, to see the execution output (even though this can be achieved by reading the contents of the log and `.state` files, inside `~/ClimateChangeApp/log` and `~/ClimateChangeApp/state/data_gathering_subsystem`, respectively).
 ```
 $ apt-get install postfix
 ``` 
@@ -138,25 +138,25 @@ This completes the installation process.
 
 # Installation results
 
-- There should be a directory `DataGatheringSubsystem` inside your **home** directory `~/`.
-- There should be three directories inside `~/DataGatheringSubsystem`:
+- There should be a directory `ClimateChangeApp` inside your **home** directory `~/`.
+- There should be three directories inside `~/ClimateChangeApp`:
     - `data/db`
-    - `log`
-    - `state`
+    - `log/data_gathering_subsystem/`
+    - `state/data_gathering_subsystem/`
 
 - The Subsystem should be running every **5 minutes**. This can be checked in 3 ways:
     * By consulting the `syslog` file (requires `sudo` privileges): <br><br>
     ```
     $ sudo cat /var/log/syslog | grep CRON
-    Jan  6 12:40:01 gac2 CRON[14367]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/DataGatheringSubsystem/log:/DataGatheringSubsystem/log -v ~/DataGatheringSubsystem/state:/DataGatheringSubsystem/state diegohermida/data_gathering_subsystem:1.0)
-    Jan  6 12:45:01 gac2 CRON[14529]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/DataGatheringSubsystem/log:/DataGatheringSubsystem/log -v ~/DataGatheringSubsystem/state:/DataGatheringSubsystem/state diegohermida/data_gathering_subsystem:1.0)
-    Jan  6 12:50:01 gac2 CRON[15375]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/DataGatheringSubsystem/log:/DataGatheringSubsystem/log -v ~/DataGatheringSubsystem/state:/DataGatheringSubsystem/state diegohermida/data_gathering_subsystem:1.0)
+    Jan  6 12:40:01 gac2 CRON[14367]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0)
+    Jan  6 12:45:01 gac2 CRON[14529]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0)
+    Jan  6 12:50:01 gac2 CRON[15375]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0)
     ```
 
      * By consulting the Subsystem logs: <br><br>
 
     ```
-    $ cd ~/DataGatheringSubsystem/log/
+    $ cd ~/ClimateChangeApp/log/data_gathering_subsystem/
     $ tail main.log
     [INFO] 06-01-2018 11:40:02.461 {main.py:30 (main) @ MainThread}: Starting Data Gathering Subsystem.
     [INFO] 06-01-2018 11:40:02.856 {main.py:81 (main) @ MainThread}: Data Gathering Subsystem has finished its execution. Total elapsed time is 0 h, 0 min and 0 s.
