@@ -1,7 +1,7 @@
 ## Introduction
 The system allows adding new modules on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. This page covers all of them.
 
-> :point_right: If you have **already read** this information, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/blob/master/data_gathering_subsystem/doc/my_data_collector.zip) to download a **template** which makes it easier to implement a `DataCollector` module!
+> :point_right: If you have **already read** this information, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/data_gathering_subsystem/doc/my_data_collector.zip) to download a **template** which makes it easier to implement a `DataCollector` module!
 
 ## What is a DataCollector?
 A DataCollector consists of a group of files, stored in a package, which together are able to:
@@ -389,6 +389,6 @@ def _MyDataCollector(DataCollector):
 
 ## Extra help
 By inheriting from the base `DataCollector` class, a developer who wants to create a data collector module only needs to focus on **collecting** and **saving** data. All the other existing concerns: error management, logging, state transitions, persistence of conditions... are automatically managed. <br>
-To make it even easier to implement a data module, a **template** is available [here](https://github.com/diego-hermida/DataGatheringSubsystem/blob/master/data_gathering_subsystem/doc/my_data_collector.zip). <br>
+To make it even easier to implement a data module, a **template** is available [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/data_gathering_subsystem/doc/my_data_collector.zip). <br>
 
 > :point_right: If this link is unavailable, the same **template** can be found under the `doc` folder at the `master` branch of this repository.
