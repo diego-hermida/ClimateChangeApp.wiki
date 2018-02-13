@@ -37,7 +37,7 @@ data_gathering_subsystem  # root directory
 > :point_right: DataCollector tests should be placed under `/test/data_modules/<module name>`.
 - **/deploy.py**: Defines the deployment actions, which will be executed when building the *docker image*.
 - **/Dockerfile**: Establishes the actions to build the *docker image*.
-- **/install.sh**: Shell script which eases the installation process. For more info about the installation process, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/wiki/Installation).
+- **/install.sh**: Shell script which eases the installation process. For more info about the installation process, click [here](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Installation-(standalone)).
 - **/main.py**: Entrypoint of the Subsystem.
 
 # Features
@@ -45,7 +45,7 @@ Once the Subsystem structure has been explained, this section will cover all its
 
 ## API
 The Data Gathering Subsystem **API** is designed to provide an **unified interface** to external components. <br>
-To avoid lengthening this section too much, all the aspects related to this component have been detailed [here](https://github.com/diego-hermida/ClimateChangeApp/wiki/The-Data-Gathering-Subsystem-API).
+To avoid lengthening this section too much, all the aspects related to this component have been detailed [here](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-API).
 
 ## Finite executions
 The Data Gathering Subsystem is executed **every 5 minutes** (CRON job). Each execution has a **timeout** (4 min 30 s, by default). If the timeout is reached, then the whole execution will be aborted. 
