@@ -47,7 +47,9 @@ Once the Subsystem structure has been explained, this section will cover its fea
 The Data Gathering Subsystem **internal** API is designed to provide an unified interface to external components. <br>
 To avoid lengthening this section too much, all the aspects related to the API have been detailed [here]().
 
-## DataCollectors
+
+
+## Automatic execution flow and error handling
 DataCollectors are the "living" components of the Subsystem: they interact with external data sources, perform actions if certain conditions are met... <br>
 As it was said before, the Subsystem handles errors and invokes the DataCollector methods in proper order. To do so, the following mechanisms are implemented:
 - The State Machine mechanism.
@@ -65,6 +67,8 @@ If the faulty DataCollector has reached the `STATE_RESTORED` state, any error oc
 DataCollectors save in their `state` the type of raised errors and the number of occurrences for all of them. Besides, if an error is repeatedly raised, an **exponential backoff waiting mechanism** is implemented. Therefore, the time lapse between two consecutive errors will be increased each time the error appears (reducing the overhead of the Subsystem). Let's see an example:
 <br><br>
 <img src="https://trello-attachments.s3.amazonaws.com/59f8416b0b14bb9b15fc392c/59fe1b9ab01475d5f5a69840/e68e8eb7fe6a01ffec263690b9eb5e9b/Backoff_example.png" style="max-width: 200px; align:center"/>
-***
-:point_right: The backoff time doesn't grow indefinitely. The maximum value is established as `MAX_BACKOFF_SECONDS = 86400` (a day). 
-***
+> :point_right: The backoff time doesn't grow indefinitely. The maximum value is established as `MAX_BACKOFF_SECONDS = 86400` (a day). 
+
+## Logs by email
+The Subsystem generates a log file per DataCollector. In addiction, other components also generate logs: Main and Supervisor. <br>
+The log utility uses the `logging.handlers.RotatingFileHandler` to write records to log files. Each file has a maximum size, and a maximum number of log files per module are allowed. When the oldest file is overridden, its contents are lost (and we don't want that, since log records may contain useful debug info). To avoid this situation, the oldest log file is sent by email before being overridden.
