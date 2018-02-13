@@ -7,7 +7,7 @@ The only requirements to install the Subsystem are:
 <br>
 
 
-# Deploying the Subsystem
+# Deploying the Subsystem (standalone)
 
 Deploying the Subsystem is easy if the requirements are satisfied. Please read carefully these steps, since minor errors can bring down all the installation process.
 
@@ -37,16 +37,26 @@ $ chmod +x install.sh
 
 ### 5. Run the installation script.
 ```
-$ ./install.sh LOCALHOST_IP=xxx.xxx.xxx.xxx [SKIP_DEPLOY=true]
+$ ./install.sh LOCALHOST_IP=xxx.xxx.xxx.xxx [SKIP_DEPLOY=false] [DATA_GATHERING_SUBSYSTEM_DEPLOY_ARGS=<args>]
 ```
-> :warning: Due to `[BUG-015]`, it is necessary to pass the host's IPv4 address as an argument (`LOCALHOST_IP`) to the install command.
-
-> :point_right: By adding `SKIP_DEPLOY=true` to the build command, the deploy operations will be skipped. <br>
+Parameters:
+- `LOCALHOST_IP`: Due to `[BUG-015]`, it is necessary to pass the host's IPv4 address as an argument to the install command.
+- `SKIP_DEPLOY`: If `false`, installation will perform **deploy actions**.
+> :point_right: The default value is `true`, meaning that the deploy operations will be skipped. <br>
 > **NOTE**: Use this feature only for hot-swapping the Subsystem with a later release. Thus, the existing data, logs and `.state` files won`t be erased. Please, **ensure backward compatibility with the existing system**.
+- `DATA_GATHERING_SUBSYSTEM_DEPLOY_ARGS`. **Expert mode**: Allows passing custom args to the `deploy.py` script. Valid ones are:
+    - `-t`, `--with-tests`: Executes the Subsystem tests.
+    - `-a`, `--all`: Executes all of the actions below.
+    - `-u`, `--db-user`: Creates the application MongoDB user.
+    - `-d`, `--drop-database`: Erases all contents in the Subsystem database.
+    - `-v`, `--verify-modules`: Verifies all modules are instantiable and runnable.
+    - `-r`, `--remove-files`: Removes `.log` and `.state` files, and its directories.
+    - `s`, `--skip-all`: Omits deploy actions. A shortcut to this action is to only specify the `LOCALHOST_IP` parameter to the `install.sh` script.
+> :point_right: The default value of the DEPLOY_ARGS is `--all --with-tests`, which is the expected behaviour in almost scenarios (i.e. clean install).
 
 At this point, the Subsystem will:
 - Initialise the MongoDB service.
-- Perform deploy actions (if the `SKIP_DEPLOY` build argument was not set):
+- Perform deploy actions (if the `SKIP_DEPLOY` is `false`):
     - Erase the application database in MongoDB (if exists).
     - Create the application database user IN MongoDB (if does not exist).
     - Verify that all DataCollectors are both instantiable and runnable.
@@ -59,10 +69,9 @@ After all the generated output, we should see something similar to:
 ```bash
 ...
 
-Successfully built eefca48e71c9
-Successfully tagged diegohermida/data_gathering_subsystem:1.1
-
-> The Data Gathering Subsystem has been successfully built.
+[SUCCESS] Installation results:
+- MongoDB: up
+- Data Gathering Subsystem: built
 
 ```
 The previous image is runnable itself via `docker run`. However, this would only execute the Subsystem **once**. In order to get periodical executions, we will use [cron](https://en.wikipedia.org/wiki/Cron). <br>
