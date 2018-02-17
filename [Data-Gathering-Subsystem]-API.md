@@ -49,12 +49,12 @@ In order to add a token, follow these steps:
     - `scope` must be the value of `SUBSYSTEM_INSTANCE_ID` (available at `ClimateChangeApp/data_gathering_subsystem/config.config`) of an existing Data Gathering Subsystem instance.
 2. Execute the `ClimateChangeApp/api/install.sh` script. The arguments will vary depending on the current scenario:
 
-    a) The API service is **currently** running:
+    a) The API service is **currently** running in another service:
 
-        api$ ./install.sh MONGODB_IP={IP} RECREATE_MONGODB=false SKIP_DEPLOY=false API_DEPLOY_ARGS="--all" RUN_API=true        
+        api$ ./install.sh MONGODB_IP={IP} MONGODB_EXTERNAL_SERVER=true SKIP_DEPLOY=false API_DEPLOY_ARGS="--all" RUN_API=true        
 
     - `MONGODB_IP` must be the IP of the existing MongoDB server.
-    - `RECREATE_MONGODB` must be `false`, so as to skip creating a brand new MongoDB Docker container.
+    - `MONGODB_EXTERNAL_SERVER` must be `false`, so as to skip creating a MongoDB Docker container (the server is external).
     - `SKIP_DEPLOY` must be `false`, in order to allow adding custom `API_DEPLOY_ARGS`.
     - `API_DEPLOY_ARGS` must be `--all`, since adding the authorized users to MongoDB is the only deploy action. Tests will be omitted.
     - `RUN_API` must be `true`, in order to launch the API service after building the component.
