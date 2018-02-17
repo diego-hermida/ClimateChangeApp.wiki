@@ -47,7 +47,7 @@ In order to add a token, follow these steps:
     ```
     - `token` must be a `string`.
     - `scope` must be the value of `SUBSYSTEM_INSTANCE_ID` (available at `ClimateChangeApp/data_gathering_subsystem/config.config`) of an existing Data Gathering Subsystem instance.
-2. Execute the `ClimateChangeApp/api/install.sh` script. The arguments will vary depending on the actual scenario:
+2. Execute the `ClimateChangeApp/api/install.sh` script. The arguments will vary depending on the current scenario:
 
     a) The API service is **currently** running:
 
@@ -66,3 +66,6 @@ In order to add a token, follow these steps:
     - `MONGODB_IP` must be the IP of the local machine.
     - `SKIP_DEPLOY` must be `false`. All deploy actions will be executed.
     - `RUN_API` can be `true` or `false`, depending on if you want the API service active or not.
+
+> :point_right: Regardless of the current scenario, if an user already was authorized and the `install.sh` script is executed again (i.e. the same user is added), its token will **not** be modified (doing this would become a vulnerability, since every admin would be able to update the token of another users, causing **DoS**). <br><br>
+> :warning: Token **revokation** feature is currently **not** implemented.
