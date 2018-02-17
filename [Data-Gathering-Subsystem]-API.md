@@ -51,7 +51,7 @@ In order to add a token, follow these steps:
 
     a) The API service is **currently** running in another service:
 
-        api$ ./install.sh MONGODB_IP={IP} MONGODB_EXTERNAL_SERVER=true SKIP_DEPLOY=false API_DEPLOY_ARGS="--all" RUN_API=true        
+        api$ ./install.sh MONGODB_IP={IP} MONGODB_EXTERNAL_SERVER=true SKIP_DEPLOY=false API_DEPLOY_ARGS="--add-users" RUN_API=true        
 
     - `MONGODB_IP` must be the IP of the existing MongoDB server.
     - `MONGODB_EXTERNAL_SERVER` must be `true`, so as to skip creating a MongoDB Docker container (the server is external).
