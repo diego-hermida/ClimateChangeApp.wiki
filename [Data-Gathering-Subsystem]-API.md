@@ -27,3 +27,42 @@ As a result, a Data Conversion Subsystem instance would only have access to data
 - Divides the whole data conversion work in smaller units.
 - Is suitable from an architectural point of view: A Data Conversion Subsystem instance per Data Gathering Subsystem instance.
 - Allows Data Conversion executions to last less, keeping a transaction open less time: **less error-prone**.
+
+
+# Tokens
+Tokens must be manually added into a [YAML](https://pyyaml.org/wiki/PyYAMLDocumentation) configuration file: `ClimateChangeApp/api/config/authorized_users.config`.
+> :point_right: This is only relevant if you are planning to [scale](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Scalability-and-Replication) the Data Gathering Subsystem.
+
+### Adding a token
+In order to add a token, follow these steps:
+1. Add a **new user** (or multiple ones) to the `authorized_users.config` file, using the proper YAML syntax:
+    ```yaml
+    authorized_users:
+        data_conversion_subsystem:
+            token: yRQYnWzskCZUxPwaQupWkiUzKELZ49eM7oWxAQK_ZXw
+            scope: 1
+        <user name>:
+            token: <token>
+            scope: <scope>
+    ```
+    - `token` must be a `string`.
+    - `scope` must be the value of `SUBSYSTEM_INSTANCE_ID` (available at `ClimateChangeApp/data_gathering_subsystem/config.config`) of an existing Data Gathering Subsystem instance.
+2. Execute the `ClimateChangeApp/api/install.sh` script. The arguments will vary depending on the actual scenario:
+
+    a) The API service is **currently** running:
+
+        api$ ./install.sh MONGODB_IP={IP} RECREATE_MONGODB=false SKIP_DEPLOY=false API_DEPLOY_ARGS="--all" RUN_API=true        
+
+    - `MONGODB_IP` must be the IP of the existing MongoDB server.
+    - `RECREATE_MONGODB` must be `false`, so as to skip creating a brand new MongoDB Docker container.
+    - `SKIP_DEPLOY` must be `false`, in order to allow adding custom `API_DEPLOY_ARGS`.
+    - `API_DEPLOY_ARGS` must be `--all`, since adding the authorized users to MongoDB is the only deploy action. Tests will be omitted.
+    - `RUN_API` must be `true`, in order to launch the API service after building the component.
+
+    b) The API service is **stopped**, or **hasn't been created**:
+
+        api$ ./install.sh MONGODB_IP={IP} SKIP_DEPLOY=false RUN_API={true|false}
+
+    - `MONGODB_IP` must be the IP of the local machine.
+    - `SKIP_DEPLOY` must be `false`. All deploy actions will be executed.
+    - `RUN_API` can be `true` or `false`, depending on if you want the API service active or not.
