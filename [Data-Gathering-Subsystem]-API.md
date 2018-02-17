@@ -54,7 +54,7 @@ In order to add a token, follow these steps:
         api$ ./install.sh MONGODB_IP={IP} MONGODB_EXTERNAL_SERVER=true SKIP_DEPLOY=false API_DEPLOY_ARGS="--all" RUN_API=true        
 
     - `MONGODB_IP` must be the IP of the existing MongoDB server.
-    - `MONGODB_EXTERNAL_SERVER` must be `false`, so as to skip creating a MongoDB Docker container (the server is external).
+    - `MONGODB_EXTERNAL_SERVER` must be `true`, so as to skip creating a MongoDB Docker container (the server is external).
     - `SKIP_DEPLOY` must be `false`, in order to allow adding custom `API_DEPLOY_ARGS`.
     - `API_DEPLOY_ARGS` must be `--all`, since adding the authorized users to MongoDB is the only deploy action. Tests will be omitted.
     - `RUN_API` must be `true`, in order to launch the API service after building the component.
