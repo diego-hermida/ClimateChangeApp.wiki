@@ -2,7 +2,7 @@
 The Data Gathering Subsystem API was created to allow **internal** Application components to establish communications with the Subsystem. <br>
 So, keeping this in mind, this API is **not**:
 - Available for external users (except the `/alive` endpoint, which has high-availability purposes).
-- Multithreaded: If the API is slow, it can be replicated, but it is not intended to serve dozens of components per second.
+- Multithreaded: If the API is slow, it can be replicated, but a single API instance is not intended to serve hundreds of components per second.
 - Ciphered: API calls require **authorization** (Bearer tokens), but not secured (SSL/TLS).
 
 # Features
