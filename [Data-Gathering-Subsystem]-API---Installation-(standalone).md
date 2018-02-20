@@ -75,7 +75,7 @@ In order to customise the installation, the API `install.sh` script has the foll
        > :point_right: The Data Gathering Subsystem version is defined in `/data_gathering_subsystem/config/config.config` (`DATA_GATHERING_SUBSYSTEM_VERSION` key).
         2. Only the data collected by the modules under `/data_gathering_subsystem/data_modules/` will be adapted.
         3. :warning: The Data Gathering Subsystem instance with the ID defined in `/data_gathering_subsystem/config/config.config` (`SUBSYSTEM_INSTANCE_ID` key) **MUST** be stopped.
-        4. After the operation succeeds, a newer version of the Data Gathering Subsystem (version >= `v2.0`) should be installed.
+        4. After the operation succeeds, a newer version of the Data Gathering Subsystem (version >= `v2.0`) should be **subsequently installed** (if not, the current version would still be saving legacy data).
         5. The output should be similar to:
         ```
         [INFO] 20-02-2018 11:43:24.823 {deploy.py:124 (deploy) @ MainThread}: Adapting legacy data by inserting an "execution_id" field in all collected documents.
