@@ -36,9 +36,29 @@ $ chmod +x install.sh
 
 ### 5. Run the installation script.
 ```
-$ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx [EXTERNAL_MONGODB_SERVER=true] [SKIP_DEPLOY=false] [API_DEPLOY_ARGS=<args>]
+$ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx [EXTERNAL_MONGODB_SERVER=true] [SKIP_DEPLOY=false] [RUN_API=true] [API_DEPLOY_ARGS=<args>] 
 ```
-Parameters:
+#### Common installations
+- Clean install:
+```
+$ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx SKIP_DEPLOY=false
+```
+- Clean install + launch API:
+```
+$ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx SKIP_DEPLOY=false RUN_API=true
+```
+- Just switch code:
+```
+$ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx RUN_API=true
+```
+> This installation is useful for **bugfixes**.
+
+The `install.sh` script provides the *sysadmin* with another build configurations, such as **adapting legacy data**, **external** MongoDB server and more. <br>
+Read the upcoming section for more info.
+
+#### Custom installations
+This section is only recommended if the [Common installations](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-API---Installation-%28standalone%29/#common-installations) do not fit your deployment schema. <br>
+In order to customise the installation, the API `install.sh` script has the following parameters:
 - `LOCALHOST_IP`: Due to `[BUG-015]`, it is necessary to pass the host's IPv4 address as an argument to the install command.
 - `EXTERNAL_MONGODB_SERVER`: If `true`, does not create a Docker MongoDB container, and binds the API to the IP of an external MongoDB server, which must be reachable. Defaults to `false`.
 - `SKIP_DEPLOY`: If `false`, installation will perform **deploy actions**. Defaults to `true`.
