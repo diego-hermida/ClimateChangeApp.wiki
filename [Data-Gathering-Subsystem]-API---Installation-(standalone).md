@@ -51,9 +51,9 @@ $ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx SKIP_DEPLOY=false RUN_API=true
 ```
 $ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx RUN_API=true
 ```
-> This installation is useful for **bugfixes**.
+> :point_right: This installation is useful for switching the API code due to (minor) **bugfixes**.
 
-The `install.sh` script provides the *sysadmin* with another build configurations, such as **adapting legacy data**, **external** MongoDB server and more. <br>
+The `install.sh` script provides the *sysadmin* with another build configurations, such as **adapting legacy data**, **external** MongoDB servers and **more**. <br>
 Read the upcoming section for more info.
 
 #### Custom installations
@@ -94,24 +94,13 @@ In order to customise the installation, the API `install.sh` script has the foll
         ```
 > :point_right: The default value of `API_DEPLOY_ARGS` is `--all --with-tests`, which is the expected behaviour in almost scenarios (i.e. complete install).
 
-At this point, the Subsystem will:
-- Initialise the MongoDB service (if .
-- Perform deploy actions (if the `SKIP_DEPLOY` is `false`):
-    - Erase the application database in MongoDB (if exists).
-    - Create the application database user IN MongoDB (if does not exist).
-    - Verify that all DataCollectors are both instantiable and runnable.
-    - Remove the Subsystem log files and `.state` files, if exist.
-    - Run all the tests.
-- Generate a Docker image of the Subsystem.
-> :point_right: If any of these actions fail, the build process will exit with a non-zero code (and fail).
-
 After all the generated output, we should see something similar to:
 ```bash
 ...
 
 [SUCCESS] Installation results:
 - MongoDB: up
-- API: built & up
+- API: built [& up]
 
 ```
 
