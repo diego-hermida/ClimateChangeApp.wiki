@@ -95,7 +95,7 @@ In order to customise the installation, the API `install.sh` script has the foll
 > :point_right: The default value of `API_DEPLOY_ARGS` is `--all --with-tests`, which is the expected behaviour in almost scenarios (i.e. complete install).
 
 After all the generated output, we should see something similar to:
-```bash
+```
 ...
 
 [SUCCESS] Installation results:
