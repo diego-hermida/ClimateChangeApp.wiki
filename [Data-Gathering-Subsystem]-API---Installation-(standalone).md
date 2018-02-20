@@ -36,23 +36,25 @@ $ chmod +x install.sh
 
 ### 5. Run the installation script.
 ```
-$ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx [SKIP_DEPLOY=false] [API_DEPLOY_ARGS=<args>]
+$ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx [EXTERNAL_MONGODB_SERVER=true] [SKIP_DEPLOY=false] [API_DEPLOY_ARGS=<args>]
 ```
 Parameters:
 - `LOCALHOST_IP`: Due to `[BUG-015]`, it is necessary to pass the host's IPv4 address as an argument to the install command.
-- `SKIP_DEPLOY`: If `false`, installation will perform **deploy actions**.
-> :point_right: The default value is `true`, meaning that the deploy operations will be skipped. <br>
+- `EXTERNAL_MONGODB_SERVER`: If `true`, does not create a Docker MongoDB container, and binds the API to the IP of an external MongoDB server, which must be reachable. Defaults to `false`.
+- `SKIP_DEPLOY`: If `false`, installation will perform **deploy actions**. Defaults to `true`.
 > **NOTE**: Unlike in the [Data Gathering Subsystem](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Installation-(standalone)#5-run-the-installation-script), using `SKIP_DEPLOY=false` won't erase anything but the API log files.
 - `API_DEPLOY_ARGS`. **Expert mode**: Allows passing custom args to the `deploy.py` script. Valid ones are:
     - `--with-tests`: Executes the API tests.
     - `--all`: Executes anything but `--with-tests` and `--adapt-legacy-data`.
     - `--db-user`: Creates the API MongoDB user.
     - `--add-users`: Adds the authorized users contained in the `ClimateChangeApp/api/config/authorized_users.config` file.
+    - `--remove-files`: Removes `.log` and `.state` files, and its directories.
+    - `--skip-all`: Omits deploy actions. A shortcut to this action is to only specify the `MONGODB_IP` parameter to the `install.sh` script.
     - :warning: `--adapt-legacy-data`: Inserts a field in every MongoDB document to ensure that the API will serve data in a correct way. <br> **Requirements/considerations**:
         1. This actions must be invoked **only** when exists data collected by a Data Gathering Subsystem instance whose **version** is < `v2.0`.
        > :point_right: The Data Gathering Subsystem version is defined in `/data_gathering_subsystem/config/config.config` (`DATA_GATHERING_SUBSYSTEM_VERSION` key).
         2. Only the data collected by the modules under `/data_gathering_subsystem/data_modules/` will be adapted.
-        3. :warning: The Data Gathering Subsystem instance with ID defined in `/data_gathering_subsystem/config/config.config` (`SUBSYSTEM_INSTANCE_ID` key) **MUST** be stopped.
+        3. :warning: The Data Gathering Subsystem instance with the ID defined in `/data_gathering_subsystem/config/config.config` (`SUBSYSTEM_INSTANCE_ID` key) **MUST** be stopped.
         4. After the operation succeeds, a newer version of the Data Gathering Subsystem (version >= `v2.0`) should be installed.
         5. The output should be similar to:
         ```
@@ -70,12 +72,10 @@ Parameters:
         ```
         $ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx SKIP_DEPLOY=false API_DEPLOY_ARGS="--all --with-tests --adapt-legacy-data"
         ```
-    - `--remove-files`: Removes `.log` and `.state` files, and its directories.
-    - `--skip-all`: Omits deploy actions. A shortcut to this action is to only specify the `MONGODB_IP` parameter to the `install.sh` script.
 > :point_right: The default value of `API_DEPLOY_ARGS` is `--all --with-tests`, which is the expected behaviour in almost scenarios (i.e. complete install).
 
 At this point, the Subsystem will:
-- Initialise the MongoDB service.
+- Initialise the MongoDB service (if .
 - Perform deploy actions (if the `SKIP_DEPLOY` is `false`):
     - Erase the application database in MongoDB (if exists).
     - Create the application database user IN MongoDB (if does not exist).
@@ -91,65 +91,9 @@ After all the generated output, we should see something similar to:
 
 [SUCCESS] Installation results:
 - MongoDB: up
-- Data Gathering Subsystem: built
+- API: built & up
 
 ```
-The previous image is runnable itself via `docker run`. However, this would only execute the Subsystem **once**. In order to get periodical executions, we will use [cron](https://en.wikipedia.org/wiki/Cron). <br>
-
-### 6. Create the cron job, which will execute the Subsystem periodically.
-
-> :warning: This step requires `sudo` privileges. 
-   
-**6.1.** Install the `cron` package (if not installed):
-```
-$ apt-get install cron
-```
-
-**6.2.** Start the `cron` service: 
-```
-$ service cron start
-```
-**6.3.** Verify that the cron service is active:
-```
-$ service cron status
-● cron.service - Regular background program processing daemon
-   Loaded: loaded (/lib/systemd/system/cron.service; enabled; vendor preset: enabled)
-   Active: active (running) since Fri 2018-01-05 19:10:21 CET; 16h ago
-     Docs: man:cron(8)
- Main PID: 6451 (cron)
-    Tasks: 1
-   Memory: 292.0K
-      CPU: 7.626s
-   CGroup: /system.slice/cron.service
-           └─6451 /usr/sbin/cron -f
-```
-**6.4.** Edit the user `crontab` file:
-```
-$ crontab -e
-```
-**6.5.** Paste this content at the end of the file (and confirm changes once done):
-```
-*/5 * * * * /usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0
-```
-> :warning: It's vital that a **new, empty line** is the last content of the `crontab` file. If you're not sure, you'd better check it out: <br><br>
-> **"Although cron requires that each entry in a crontab end  in  a  newline
-   character,  neither the crontab command nor the cron daemon will detect
-   this error. Instead, the crontab will appear to load normally. However,
-   the  command  will  never  run.  The best choice is to ensure that your
-   crontab has a blank line at the end."** (from `man crontab`).
-
-**6.6.** Verify that the new job appears in the `crontab`:
-```
-$ crontab -l
-# m h  dom mon dow   command
-*/5 * * * * /usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0
-```
-**6.7.** **Optional**: Install a mail client, to see the execution output (even though this can be achieved by reading the contents of the log and `.state` files, inside `~/ClimateChangeApp/log` and `~/ClimateChangeApp/state/data_gathering_subsystem`, respectively).
-```
-$ apt-get install postfix
-``` 
-> :point_right: Select "**Local only**", and then, the defaults suggested until the installation has been completed. <br>
-> This configuration can be changed later with the command: `sudo dpkg-reconfigure postfix`
 
 <br>
 This completes the installation process.
@@ -159,14 +103,24 @@ This completes the installation process.
 # Installation results
 
 - There should be a directory `ClimateChangeApp` inside your **home** directory `~/`.
-- There should be three directories inside `~/ClimateChangeApp`:
+- There should be two directories inside `~/ClimateChangeApp`:
     - `data/db`
-    - `log/data_gathering_subsystem/`
-    - `state/data_gathering_subsystem/`
+    - `log/api/`
 
 - The Subsystem should be running inside a docker container. This can be checked in 2 ways:
-    1. By invoking:
+    1. By invoking the following **command**:
     ```
-    
+    $ docker container ls
+    CONTAINER ID        IMAGE                                             COMMAND                  CREATED              STATUS              PORTS                      NAMES
+    5be6162b4d61        diegohermida/data_gathering_subsystem_api:1.0.0   "pypy3 main.py"          53 seconds ago       Up About a minute   0.0.0.0:5000->5000/tcp     data_gathering_subsystem_api
+    bec993455733        mongo:latest                                      "docker-entrypoint.s…"   About a minute ago   Up About a minute   0.0.0.0:27017->27017/tcp   mongodb
     ``` 
+    2. By consulting the **API logs**:
+    ```
+    $ cat ~/ClimateChangeApp/log/api/main.log 
+    [INFO] 20-02-2018 11:55:47.032 {main.py:371 (main) @ MainThread}: Environment variable MONGODB_IP found, with value: "docker.for.mac.localhost". To override it, use --env MONGODB_IP=<IP> when invoking "docker run".
+    [INFO] 20-02-2018 11:55:47.058 {main.py:380 (main) @ MainThread}: Current API version is: v1.0.0
+    [INFO] 20-02-2018 11:55:47.060 {main.py:381 (main) @ MainThread}: API docs are available at: https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-API
+    [INFO] 20-02-2018 11:55:47.061 {main.py:382 (main) @ MainThread}: Awaiting for incoming connections from any host on port 5000.
+    ```
 
