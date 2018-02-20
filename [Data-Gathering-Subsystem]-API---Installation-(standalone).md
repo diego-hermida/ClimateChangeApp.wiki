@@ -132,4 +132,4 @@ This completes the installation process.
     [INFO] 20-02-2018 11:55:47.060 {main.py:381 (main) @ MainThread}: API docs are available at: https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-API
     [INFO] 20-02-2018 11:55:47.061 {main.py:382 (main) @ MainThread}: Awaiting for incoming connections from any host on port 5000.
     ```
-
+> :point_right: The `~/ClimateChangeApp/data` directory won't be created if `EXTERNAL_MONGODB_SERVER=true`. The `mongodb` Docker container won't be listed when calling `docker container ls`, either.
