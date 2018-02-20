@@ -100,10 +100,10 @@ After all the generated output, we should see something similar to:
 
 [SUCCESS] Installation results:
 - MongoDB: up
-- API: built [& up]
+- API: built & up
 
 ```
-
+> :point_right: If `RUN_API=false` (default), the last line will look like: `API: built`.
 <br>
 This completes the installation process.
 <br><br><br>
