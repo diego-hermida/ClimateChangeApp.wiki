@@ -1,7 +1,7 @@
 ## Introduction
-The system allows adding new modules on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. This page covers all of them.
+The system Data Gathering Subsystem supports adding new modules (aka. **DataCollector**s) on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. This page covers all of them.
 
-> :point_right: If you have **already read** this information, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/data_gathering_subsystem/doc/my_data_collector.zip) to download a **template** which makes it easier to implement a `DataCollector` module!
+> :point_right: If you have **already read** this information, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/data_gathering_subsystem/doc/my_data_collector.zip) to download a **template** which makes it easier to implement a **DataCollector** module!
 
 ## What is a DataCollector?
 A DataCollector consists of a group of files, stored in a package, which together are able to:
@@ -67,7 +67,7 @@ class DataCollector(ABC):
         provided.
         """
 
-    def __init__(file_path):
+    def __init__(file_path, log_to_stdout=True, log_to_file=True, log_to_telegram=None):
         """
         This method can be overridden, and must invoke super().__init__ before 
         performing further actions.
@@ -90,6 +90,14 @@ class DataCollector(ABC):
                      This attribute will be initialized later, in '_restore_state'.
        :param file_path: File path to '.py' file. '__file__' should always be passed as
                          the 'file_path' parameter. 
+       :param log_to_stdout: In True, DataCollector's logger will show log records by
+                             console.
+       :param log_to_file: If True, DataCollector's logger will save log records to 
+                           a log file.
+       :param log_to_telegram: If True, DataCollector's logger will send CRITICAL 
+                               log records via Telegram messages. Defaults to None,
+                               which means that configuration should be read from
+                               "global_config.config".
         """
    
     def _restore_state():
@@ -109,7 +117,7 @@ class DataCollector(ABC):
         saved into the 'pending_work' instance attribute.
         """
 
-    @Before(action=__decide_on_pending_work)
+    @Before(action=_decide_on_pending_work)
     @abstractmethod
     def _collect_data():
         """
@@ -352,7 +360,7 @@ def _has_pending_work(self):
     
     # This attribute must contain the result of all the checks, since this is the only
     # value that allows the execution of the '_collect_data' and '_save_data' operations.
-    self.pending_work = self.pending_work and check_1 and ... and check_n  
+    self.pending_work = all([self.pending_work, check_1, ..., check_n])
 ```
 > :point_right: In case no further checks are necessary, there is no need to override the `_has_pending_work` method.
 
@@ -369,18 +377,20 @@ DataCollectors execute a validation operation (`_check_execution`) once its data
 ## Singleton DataCollector instances
 The last convention that must be met is that each data collector module should expose a `instance` method that allows external modules to use the DataCollector class. It can be done as follows:
 ```python
-
-def instance(log_to_file=True, log_to_stdout=True) -> DataCollector:
+def instance(log_to_file=True, log_to_stdout=True, 
+             log_to_telegram=None) -> DataCollector:
     global _singleton
     if not _singleton or _singleton and _singleton.finished_execution():
         _singleton = _MyDataCollector(log_to_file=log_to_file, 
-                                      log_to_stdout=log_to_stdout)
+                                      log_to_stdout=log_to_stdout, 
+                                      log_to_telegram=log_to_telegram)
     return _singleton
 
-def _MyDataCollector(DataCollector):
-    def __init__(self, log_to_file=True, log_to_stdout=True):
+class _MyDataCollector(DataCollector):
+    def __init__(self, log_to_file=True, log_to_stdout=True, log_to_telegram=None):
         super().__init__(file_path=__file__, log_to_file=log_to_file, 
-                         log_to_stdout=log_to_stdout)
+                         log_to_stdout=log_to_stdout,
+                         log_to_telegram=log_to_telegram)
 
     # Override all required methods
 ```
