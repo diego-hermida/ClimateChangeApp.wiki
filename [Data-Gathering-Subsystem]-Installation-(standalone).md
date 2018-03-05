@@ -71,9 +71,9 @@ In order to customise the installation, the Data Gathering Subsystem `install.sh
 
 At this point, the Subsystem will:
 - Initialise the MongoDB service.
-- Perform deploy actions (if the `SKIP_DEPLOY` is `false`):
-    - Erase the application database in MongoDB (if exists).
-    - Create the application database user IN MongoDB (if does not exist).
+- Perform deploy actions (if `SKIP_DEPLOY` is `false`):
+    - Erase the Subsystem's database in MongoDB (if exists).
+    - Create the Subsystem's user in MongoDB (if does not exist).
     - Create database indexes for all collections (if those are specified in the `deploy.config` file).
     - Verify that all DataCollectors are both instantiable and runnable.
     - Remove the Subsystem log files and `.state` files, if exist.
