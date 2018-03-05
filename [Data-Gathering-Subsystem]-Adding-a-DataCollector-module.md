@@ -1,5 +1,5 @@
 ## Introduction
-The system Data Gathering Subsystem supports adding new modules (aka. **DataCollector**s) on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. This page covers all of them.
+The Data Gathering Subsystem supports adding new modules (aka. **DataCollector**s) on the fly. However, a few things must be considered in order to integrate a new module with the existing Subsystem. This page covers all of them.
 
 > :point_right: If you have **already read** this information, click [here](https://github.com/diego-hermida/DataGatheringSubsystem/raw/master/data_gathering_subsystem/doc/my_data_collector.zip) to download a **template** which makes it easier to implement a **DataCollector** module!
 
