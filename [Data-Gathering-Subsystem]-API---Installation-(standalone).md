@@ -51,7 +51,7 @@ $ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx SKIP_DEPLOY=false RUN_API=true
 ```
 $ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx RUN_API=true
 ```
-> :point_right: This installation is useful for switching the API code due to (minor) **bugfixes**.
+> :point_right: This installation is useful for switching the Subsystem's code due to (minor) **bugfixes**.
 
 The `install.sh` script provides the *sysadmin* with another build configurations, such as **adapting legacy data**, **external** MongoDB servers and **more**. <br>
 Read the upcoming section for more info.
