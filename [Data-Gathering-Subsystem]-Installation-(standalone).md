@@ -37,28 +37,44 @@ $ chmod +x install.sh
 
 ### 5. Run the installation script.
 ```
-$ ./install.sh LOCALHOST_IP=xxx.xxx.xxx.xxx [SKIP_DEPLOY=false] [DATA_GATHERING_SUBSYSTEM_DEPLOY_ARGS=<args>]
+$ install.sh MONGODB_IP=xxx.xxx.xxx.xxx [EXTERNAL_MONGODB_SERVER=true] [SKIP_DEPLOY=false]
+            [DATA_GATHERING_SUBSYSTEM_DEPLOY_ARGS=<args>]
 ```
-Parameters:
-- `LOCALHOST_IP`: Due to `[BUG-015]`, it is necessary to pass the host's IPv4 address as an argument to the install command.
-- `SKIP_DEPLOY`: If `false`, installation will perform **deploy actions**.
-> :point_right: The default value is `true`, meaning that the deploy operations will be skipped. <br>
+#### Common installations
+- Clean install:
+```
+$ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx SKIP_DEPLOY=false
+```
+- Just switch code:
+```
+$ ./install.sh MONGODB_IP=xxx.xxx.xxx.xxx
+```
+> :point_right: This installation is useful for switching the API code due to (minor) **bugfixes**.
+
+#### Custom installations
+This section is only recommended if the [Common installations](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Installation-%28standalone%29/#common-installations) do not fit your deployment schema. <br>
+In order to customise the installation, the Data Gathering Subsystem `install.sh` script has the following parameters:
+- `MONGODB_IP`: Due to `[BUG-015]`, it is necessary to pass the host's IPv4 address as an argument to the install command.
+- `EXTERNAL_MONGODB_SERVER`: Indicates that the MongoDB server is externally provided, and does not create a Docker container. <br> :point_right: Defaults to `false`.
+- `SKIP_DEPLOY`: Omits all deploy steps. <br> :point_right: Defaults to `true`.
 > **NOTE**: Use this feature only for hot-swapping the Subsystem with a later release. Thus, the existing data, logs and `.state` files won`t be erased. Please, **ensure backward compatibility with the existing system**.
 - `DATA_GATHERING_SUBSYSTEM_DEPLOY_ARGS`. **Expert mode**: Allows passing custom args to the `deploy.py` script. Valid ones are:
-    - `-t`, `--with-tests`: Executes the Subsystem tests.
-    - `-a`, `--all`: Executes all of the actions below.
-    - `-u`, `--db-user`: Creates the application MongoDB user.
-    - `-d`, `--drop-database`: Erases all contents in the Subsystem database.
-    - `-v`, `--verify-modules`: Verifies all modules are instantiable and runnable.
-    - `-r`, `--remove-files`: Removes `.log` and `.state` files, and its directories.
-    - `s`, `--skip-all`: Omits deploy actions. A shortcut to this action is to only specify the `LOCALHOST_IP` parameter to the `install.sh` script.
-> :point_right: The default value of the DEPLOY_ARGS is `--all --with-tests`, which is the expected behaviour in almost scenarios (i.e. clean install).
+    - `--all`: Executes all of the actions below.
+    - `--create-indexes`: Creates the indexes specified in the `deploy.config` file.
+    - `--db-user`: Creates the application MongoDB user.
+    - `--drop-database`: Erases all contents in the Subsystem database.
+    - `--remove-files`: Removes `.log` and `.state` files, and its directories.
+    - `--skip-all`: Omits deploy actions. 
+    - `--verify-modules`: Verifies all modules are instantiable and runnable.
+    - `--with-tests`: Executes the Subsystem tests.
+<br> :point_right: Defaults to `--all --with-tests`.
 
 At this point, the Subsystem will:
 - Initialise the MongoDB service.
 - Perform deploy actions (if the `SKIP_DEPLOY` is `false`):
     - Erase the application database in MongoDB (if exists).
     - Create the application database user IN MongoDB (if does not exist).
+    - Create database indexes for all collections (if those are specified in the `deploy.config` file).
     - Verify that all DataCollectors are both instantiable and runnable.
     - Remove the Subsystem log files and `.state` files, if exist.
     - Run all the tests.
@@ -109,7 +125,7 @@ $ crontab -e
 ```
 **6.5.** Paste this content at the end of the file (and confirm changes once done):
 ```
-*/5 * * * * /usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0
+*/5 * * * * /usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state:/ClimateChangeApp/state diegohermida/data_gathering_subsystem:2.0
 ```
 > :warning: It's vital that a **new, empty line** is the last content of the `crontab` file. If you're not sure, you'd better check it out: <br><br>
 > **"Although cron requires that each entry in a crontab end  in  a  newline
@@ -122,9 +138,9 @@ $ crontab -e
 ```
 $ crontab -l
 # m h  dom mon dow   command
-*/5 * * * * /usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0
+*/5 * * * * /usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state:/ClimateChangeApp/state diegohermida/data_gathering_subsystem:2.0
 ```
-**6.7.** **Optional**: Install a mail client, to see the execution output (even though this can be achieved by reading the contents of the log and `.state` files, inside `~/ClimateChangeApp/log` and `~/ClimateChangeApp/state/data_gathering_subsystem`, respectively).
+**6.7.** **Optional**: Install a mail client, to see the execution output (even though this can be achieved by reading the contents of the log and `.state` files, inside `~/ClimateChangeApp/log/data_gathering_subsystem` and `~/ClimateChangeApp/state/data_gathering_subsystem`, respectively).
 ```
 $ apt-get install postfix
 ``` 
@@ -148,21 +164,20 @@ This completes the installation process.
     * By consulting the `syslog` file (requires `sudo` privileges): <br><br>
     ```
     $ sudo cat /var/log/syslog | grep CRON
-    Jan  6 12:40:01 gac2 CRON[14367]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0)
-    Jan  6 12:45:01 gac2 CRON[14529]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0)
-    Jan  6 12:50:01 gac2 CRON[15375]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state/data_gathering_subsystem:/ClimateChangeApp/state/data_gathering_subsystem diegohermida/data_gathering_subsystem:2.0)
+    Jan  6 12:40:01 gac2 CRON[14367]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state:/ClimateChangeApp/state diegohermida/data_gathering_subsystem:2.0)
+    Jan  6 12:45:01 gac2 CRON[14529]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state:/ClimateChangeApp/state diegohermida/data_gathering_subsystem:2.0)
+    Jan  6 12:50:01 gac2 CRON[15375]: (diego) CMD (/usr/bin/docker run --rm --name data_gathering_subsystem -v ~/ClimateChangeApp/log:/ClimateChangeApp/log -v ~/ClimateChangeApp/state:/ClimateChangeApp/state diegohermida/data_gathering_subsystem:2.0)
     ```
 
      * By consulting the Subsystem logs: <br><br>
 
     ```
     $ cd ~/ClimateChangeApp/log/data_gathering_subsystem/
-    $ tail main.log
-    [INFO] 06-01-2018 11:40:02.461 {main.py:30 (main) @ MainThread}: Starting Data Gathering Subsystem.
-    [INFO] 06-01-2018 11:40:02.856 {main.py:81 (main) @ MainThread}: Data Gathering Subsystem has finished its execution. Total elapsed time is 0 h, 0 min and 0 s.
-    [INFO] 06-01-2018 11:45:02.102 {main.py:30 (main) @ MainThread}: Starting Data Gathering Subsystem.
-    [INFO] 06-01-2018 11:45:02.499 {main.py:81 (main) @ MainThread}: Data Gathering Subsystem has finished its execution. Total elapsed time is 0 h, 0 min and 0 s.
-    [INFO] 06-01-2018 11:50:01.884 {main.py:30 (main) @ MainThread}: Starting Data Gathering Subsystem.
+    $ tail -n 20 main.log
+    [DEBUG] [DGS] [ID:1] [EXEC:10870] 05-03-2018 16:45:02.376 {main.py:50 (main) @ MainThread}: MongoDB daemon is up and reachable.
+    [INFO] [DGS] [ID:1] [EXEC:10870] 05-03-2018 16:45:02.376 {main.py:57 (main) @ MainThread}: Starting Data Gathering Subsystem. Execution ID is: 10870
+    [DEBUG] [DGS] [ID:1] [EXEC:10870] 05-03-2018 16:45:02.501 {main.py:74 (main) @ MainThread}: Created shared channel for message passing, with length 24.
+    [INFO] [DGS] [ID:1] [EXEC:10870] 05-03-2018 16:45:02.511 {supervisor.py:58 (supervise) @ SupervisorThread}: Starting module supervision.
     ```
 
     * By the emails the user should be receiving each **5 minutes** (if the *mail client installation* step was taken): <br><br>
@@ -170,33 +185,31 @@ This completes the installation process.
     ```
     You have new mail in /var/mail/diego
     $ tail -n 30 /var/mail/diego
-    [INFO] 06-01-2018 11:55:03.086 {supervisor.py:76 (supervise) @ SupervisorThread}: Generating execution report.
-    [INFO] 06-01-2018 11:55:03.087 {supervisor.py:151 (generate_report) @ SupervisorThread}: An execution report has been saved to "/DataGatheringSubsystem/state/supervisor.state".
-    [DEBUG] 06-01-2018 11:55:03.087 {supervisor.py:152 (generate_report) @ SupervisorThread}: Execution results:
-    {
-        "last_execution": {
-            "collected_elements": 0,
-            "duration": 0.38848648499697447,
-            "execution_succeeded": true,
-            "inserted_elements": 0,
-            "modules_executed": 10,
-            "modules_failed": 0,
-            "modules_succeeded": 10,
-            "timestamp": "2018-01-06T11:55:03.086728Z"
-        },
-        "aggregated": {
-            "max_duration": 165.23630770482123,
-            "mean_duration": 29.638805018690455,
-            "min_duration": 0.376770431175828,
-            "total_collected_elements": 135778,
-            "total_execution_time": 6105.593833850231,
-            "total_executions": 206,
-            "total_failed_executions": 0,
-            "total_inserted_elements": 135778,
-            "total_succeeded_executions": 206
+                },
+                "sea_level_rise": {
+                    "total_executions": 9709,
+                    "executions_with_pending_work": 2,
+                    "succeeded_executions": 9709,
+                    "failed_executions": 0,
+                    "failure_details": {}
+                },
+                "weather_forecast": {
+                    "total_executions": 9709,
+                    "executions_with_pending_work": 1391,
+                    "succeeded_executions": 9708,
+                    "failed_executions": 1,
+                    "failure_details": {
+                        "ConnectionError": [
+                            5515
+                        ]
+                    }
+                }
+            },
+            "succeeded_executions": 7276,
+            "subsystem_id": 1
         }
     }
-    [INFO] 06-01-2018 11:55:03.087 {supervisor.py:84 (supervise) @ SupervisorThread}: Supervisor has received EXIT signal. Exiting now.
-    [INFO] 06-01-2018 11:55:03.088 {main.py:81 (main) @ MainThread}: Data Gathering Subsystem has finished its execution. Total elapsed time is 0 h, 0 min and 0 s.
+    [INFO] [DGS] [ID:1] [EXEC:10870] 05-03-2018 16:45:03.338 {supervisor.py:94 (supervise) @ SupervisorThread}: Supervisor has received EXIT signal. Exiting now.
+    [INFO] [DGS] [ID:1] [EXEC:10870] 05-03-2018 16:45:03.338 {main.py:103 (main) @ MainThread}: Data Gathering Subsystem has finished its execution. Total elapsed time is 0 h, 0 min and 0 s.
     ```
 
