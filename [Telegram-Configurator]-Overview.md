@@ -13,9 +13,13 @@ The Telegram Configurator component can be configured in two files:
 The Telegram Configurator is a command line tool with a **friendly** interface. It is easy to use (you only have to do one thing), and it will notify you whether or not the configuration has been successful:
 - **Successful** configuration:
 
-<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/e1d295539024dc5cc0712e82a6228dc7/Bot1.png" style="max-width: 200px; align:center; margin-bottom: 20px"/><br><br>
+<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/522fd03a44ac1b4eb11ed758883d5a10/Bot1.png" style="max-width: 200px; align:center"/><br><br>
 
-- **Unsuccessful** configuration: 
+- **Unsuccessful** configuration (conversation not started): 
 
-<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/a6c0b0997e2e0ea3f117f48e045b4886/Bot2.png" style="max-width: 200px; align:center"/> <br><br>
+<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/62a3d3653055e81af3899852b138b011/Bot3.png" style="max-width: 200px; align:center"/> <br><br>
+
+- **Unsuccessful** configuration (bot blocked by user): 
+
+<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/88d7ca3050d7c54dc877b2e8900c72ac/Bot2.png" style="max-width: 200px; align:center"/> <br><br>
 
