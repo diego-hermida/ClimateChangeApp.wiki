@@ -60,7 +60,7 @@ In order to customise the installation, the Data Gathering Subsystem `install.sh
 > **NOTE**: Use this feature only for hot-swapping the Subsystem with a later release. Thus, the existing data, logs and `.state` files won`t be erased. Please, **ensure backward compatibility with the existing system**.
 - `DATA_GATHERING_SUBSYSTEM_DEPLOY_ARGS`. **Expert mode**: Allows passing custom args to the `deploy.py` script. Valid ones are:
     - `--all`: Executes all of the actions below.
-    - `--create-indexes`: Creates the indexes specified in the `deploy.config` file.
+    - `--create-indexes`: Creates the indexes specified in the [`deploy.config`](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Configurable-aspects#deploy-configuration-file) file.
     - `--db-user`: Creates the application MongoDB user.
     - `--drop-database`: Erases all contents in the Subsystem database.
     - `--remove-files`: Removes `.log` and `.state` files, and its directories.
