@@ -17,9 +17,15 @@ The Telegram Configurator is a command line tool with a **friendly** interface. 
 
 - **Unsuccessful** configuration (conversation not started): 
 
-<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/62a3d3653055e81af3899852b138b011/Bot3.png" style="max-width: 200px; align:center"/> <br><br>
+<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/88d7ca3050d7c54dc877b2e8900c72ac/Bot2.png" style="max-width: 200px; align:center"/> <br><br>
 
 - **Unsuccessful** configuration (bot blocked by user): 
 
-<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/88d7ca3050d7c54dc877b2e8900c72ac/Bot2.png" style="max-width: 200px; align:center"/> <br><br>
+<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/62a3d3653055e81af3899852b138b011/Bot3.png" style="max-width: 200px; align:center"/> 
 
+## Fast and secure
+Learn more about Telegram [speed](https://telegram.org/blog/encrypted-cdns) and [security](https://telegram.org/faq#security).
+
+## Configurable at Subsystem instance level
+Each Subsystem instance has its own `global_config.config` file. This file has a `CHAT_ID` key, which must be filled with the numeric value received from the **@ClimateChangeAppBot** when launching the [`install.sh`]() script. <br>
+However, this value can be **different** for each deployed component, allowing multiple Telegram users to monitorize the application.
