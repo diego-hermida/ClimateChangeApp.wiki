@@ -53,7 +53,7 @@ Even though this `install.sh` script also provides an **Expert mode** (passing c
 - `--skip-all`: Skips all deployment operations.
 - `--with-tests`: Executes the Telegram Configurator tests.
 
-Passing one or the other parameter are equivalent to the configurations of the [previous section]().
+Passing one or the other parameter are equivalent to the configurations of the [previous section](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BTelegram-Configurator%5D-Configuration-and-installation#common-configurations). <br><br><br>
 
 At this point, the Configurator will:
 - Perform deploy actions (if `SKIP_DEPLOY` is `false`):
@@ -62,9 +62,9 @@ At this point, the Configurator will:
 - Run the Configurator inside a Docker container. 
 > :point_right: If any of these actions fail, the build process will exit with a non-zero code (and fail).
 
-After all the generated output, we should see something similar to:
+After all the generated output, we should be seeing something similar to:
 
-<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/d6e5b391465284211d750e9e117b6915/Installation.png" style="max-width: 200px; align:center"/><br><br>
+<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/d6e5b391465284211d750e9e117b6915/Installation.png" style="max-width: 200px; align:center"/>
 
 ### 6. Start a conversation with the **@ClimateChangeAppBot**.
 To do so, **open Telegram** in your preferred device, and search for `ClimateChangeAppBot`. It should appear a single result, whose **avatar** should be the [University of A Coruña](https://www.udc.es/?language=en) logo: <br>
@@ -103,8 +103,10 @@ $ cd .. && nano global_config/global_config.config
 <img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/aaa16ad0c32bcc12a8e125a0e33ff039/Screen_Shot_2018-03-06_at_14.36.07.png" style="max-width: 200px; align:center"/><br>
 
 Now, if you install any component, `CRITICAL` log records will be sent via Telegram to you.
-> :warning: IMPORTANT: As the `install.sh` script warned, do **NOT** delete the conversation using the **Delete and Stop** option, but the **Delete** option instead. <br>
+> :warning: IMPORTANT: As the `install.sh` script warned, do **NOT** delete the conversation using the **Delete and Stop** option, but the **Delete** option instead. The **Delete and Stop** option would **block** the bot, and you would be missing **incoming messages**.
 
 <img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/3bd460075ecbe22a4f277402500c16a6/IMG_5274.jpg" style="max-width: 200px; align:center"/><br><br>
 
-This completes the installation process.
+> :point_right: If you ever use the **Delete and Stop** option, by [starting a new chat](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BTelegram-Configurator%5D-Configuration-and-installation#6-start-a-conversation-with-the-climatechangeappbot) with the bot, you will **unblock** it, and incoming messages will be received again! 
+
+<br><br> This completes the installation process.
