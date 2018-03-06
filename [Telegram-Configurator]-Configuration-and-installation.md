@@ -1,6 +1,6 @@
 
 # Requirements
-The only requirements to install the Subsystem are:
+The only requirements to install the Telegram Configurator are:
 - The **Docker Engine**, release `17.09.0` or higher, which can be installed from [here](https://docs.docker.com/engine/installation/).
 - **docker-compose**, latest version. It is available [here](https://github.com/docker/compose/releases).
 - [Telegram](https://telegram.org/) (web client, Desktop app or the Android/iOS app).
