@@ -44,7 +44,7 @@ When the bot sends an `ERROR` or `CRITICAL` message via Telegram, a lot of detai
 
 An example of a **generated message** looks like:
 
-<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/043b06c2ca963a5949ac6af5d5f87a79/BotMessage.jpg" style="max-width: 200px; align:center"/> <br><br>
+<img src="https://trello-attachments.s3.amazonaws.com/5a7c30130308ec4d4bd23095/5a882edca8669b018896d57b/1fd8cf50ea1f4c07eab1261e6892481a/BotMessage.jpg" style="max-width: 200px; align:center"/> <br><br>
 
 ### What happens if Telegram is down, or the Telegram component is misconfigured?
 In this case, the Telegram component will attempt to emit a `WARNING` log record:
