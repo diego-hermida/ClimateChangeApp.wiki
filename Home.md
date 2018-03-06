@@ -18,8 +18,9 @@ Blablabla
     - [Installation (standalone).](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-API---Installation-(standalone))
 
 - **Data Conversion Subsystem**:
-    - [Configurable aspects.]()
-    - [Installation (standalone).]()
+    - [Adding a DataConverter module.]()
+    - [Configurable aspects.](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Conversion-Subsystem%5D-Configurable-Aspects)
+    - [Installation (standalone).](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Conversion-Subsystem%5D-Installation-(standalone))
     - [Overview.]()
     - [Scalability and Replication.]()
 
