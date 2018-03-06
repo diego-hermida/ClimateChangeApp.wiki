@@ -68,7 +68,7 @@ Where:
 - `unique: true` will add an uniqueness restriction on the index.
 - The `name` key allows to specify an index name. If this field is not set, the Data Gathering Subsystem will **automatically provide** an index name, with the following structure: `<module_name>__index_on__<key1>__...__<keyN>`.
 
-> :point_right: Database indexes will be created at deployment time, when executing the [`install.sh`](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Installation-(standalone)#custom-installations) script. 
+> :point_right: Database indexes will be generated at deployment time, when executing the [`install.sh`](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Installation-(standalone)#custom-installations) script. 
 
 ### Related configuration files
 Even though these files **are not** part of the Subsystem, changes in them will also affect its behaviour. These files are:
