@@ -25,5 +25,5 @@ Blablabla
     - [Scalability and Replication.]()
 
 - **Telegram Configurator**:
-    - [Configuration and installation.]()
-    - [Overview.]()
+    - [Configuration and installation.](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BTelegram-Configurator%5D-Configuration-and-installation)
+    - [Overview.](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BTelegram-Configurator%5D-Overview)
