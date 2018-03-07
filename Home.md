@@ -10,7 +10,7 @@ Blablabla
     - [Configurable aspects.](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Conversion-Subsystem%5D-Configurable-Aspects)
     - [Installation (standalone).](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Conversion-Subsystem%5D-Installation-(standalone))
     - [Overview.]()
-    - [Scalability and Replication.]()
+    - [Scalability and Replication.](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Conversion-Subsystem%5D-Scalability-and-Replication)
 - **Data Gathering Subsystem**:
     - [Adding a DataCollector module.](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Adding-a-DataCollector-module)
     - [Configurable aspects.](https://github.com/diego-hermida/ClimateChangeApp/wiki/%5BData-Gathering-Subsystem%5D-Configurable-aspects)
