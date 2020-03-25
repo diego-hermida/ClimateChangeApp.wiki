@@ -11,7 +11,7 @@ So, keeping this in mind, this API is **not**:
 Since the API is *stateless* and only *reads* from the database, it can be replicated on demand.
 
 ### Well-documented
-The API documentation has been made using [Swagger](https://swagger.io/), and can be accessed from [here](https://app.swaggerhub.com/apis/TFG_DiegoHermida/DataGatheringSubsystem_API/1.0.0-oas3). 
+The API documentation has been made using [Swagger](https://swagger.io/), and can be accessed from [here](https://app.swaggerhub.com/apis/TFG_DiegoHermida/API/1.0.0-oas3). 
 
 ### Clear
 API endpoints are descriptive and so are HTTP error codes sent in responses. <br>
